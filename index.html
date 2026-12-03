@@ -293,7 +293,7 @@
     </div>
     <div class="sh-body" id="v-body"></div>
     <div class="sh-foot">
-      <a class="btn" id="v-bracket" href="#" target="_blank" rel="noopener">대진 짜기</a>
+      <a class="btn" id="v-bracket" href="#" target="_blank" rel="noopener">대진 짜기·보기</a>
       <span class="sp"></span>
       <button type="button" class="btn" data-vclose>닫기</button>
       <button type="button" class="btn primary" id="v-edit">수정</button>
@@ -811,7 +811,7 @@ el("v-body").addEventListener("click", e => {
 /* 대진 짜기: 대진 앱 새 대진 화면을 이 일정 값으로 채워 연다 */
 const BRACKET_URL = "https://da-seul-source.github.io/tennis-bracket/";
 function bracketLink(ev) {
-  const q = [["new", "1"]];
+  const q = [["new", "1"], ["src", "tc:" + ev.id]];
   const add = (k, v) => { if (v) q.push([k, v]); };
   const nums = (ev.court.match(/\d+/g) || []);
   add("title", (ev.kind === "club" && ev.clubTag ? ev.clubTag + " " : "") + (ev.place || "테니스"));
