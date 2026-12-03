@@ -166,6 +166,7 @@
   .btn { border: 0; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--soft); color: var(--fg2); }
   .btn.primary { background: var(--accent); color: var(--on); font-weight: 700; padding: 0 22px; }
   .btn.danger { background: transparent; color: var(--sun); padding: 0 8px; }
+  a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
   .fld { display: grid; gap: 6px; min-width: 0; }
   .fld > label:not(.switch-row), .lbl { font-size: 12px; font-weight: 500; color: var(--fg2); padding-left: 4px; }
@@ -292,6 +293,7 @@
     </div>
     <div class="sh-body" id="v-body"></div>
     <div class="sh-foot">
+      <a class="btn" id="v-bracket" href="#" target="_blank" rel="noopener">대진 짜기</a>
       <span class="sp"></span>
       <button type="button" class="btn" data-vclose>닫기</button>
       <button type="button" class="btn primary" id="v-edit">수정</button>
@@ -745,6 +747,7 @@ function renderDetail() {
   if (!ev) { if (el("dlg-view").open) { el("dlg-view").close(); toast("이 일정은 삭제됐어요.", true); } return; }
   const club = ev.kind === "club", past = ev.date < todayKey();
   el("v-title").textContent = (ev.place || "장소 미정") + (ev.court ? " " + ev.court : "");
+  el("v-bracket").href = bracketLink(ev);
   el("v-tags").innerHTML = (club ? '<span class="club">' + esc(ev.clubTag || "행사") + '</span>' : '') +
     (ev.type && ev.type !== "교류전" ? '<span class="type">' + esc(ev.type) + '</span>' : '') +
     (ev.ball ? ballSvg("내가 캔볼 챙김") : '');
@@ -805,6 +808,19 @@ el("v-body").addEventListener("click", e => {
   if (b) { togglePaid(ev, b.dataset.vpay); return; }
   if (e.target.closest("[data-vmypay]")) toggleMyPaid(ev);
 });
+/* 대진 짜기: 대진 앱 새 대진 화면을 이 일정 값으로 채워 연다 */
+const BRACKET_URL = "https://da-seul-source.github.io/tennis-bracket/";
+function bracketLink(ev) {
+  const q = [["new", "1"]];
+  const add = (k, v) => { if (v) q.push([k, v]); };
+  const nums = (ev.court.match(/\d+/g) || []);
+  add("title", (ev.kind === "club" && ev.clubTag ? ev.clubTag + " " : "") + (ev.place || "테니스"));
+  add("date", ev.date); add("start", ev.start); add("end", ev.end);
+  add("loc", ev.place + (ev.court ? " " + ev.court : ""));
+  if (nums.length) { add("courts", String(nums.length)); add("cn", nums.join(",")); }
+  add("p", sortFM(ev.ins).map(p => p.name.replace(/[~|]/g, " ") + "~" + p.gender).join("|"));
+  return BRACKET_URL + "?" + q.map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+}
 el("v-edit").addEventListener("click", () => {
   const ev = findEvent(viewId);
   el("dlg-view").close();
