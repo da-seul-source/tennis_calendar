@@ -230,6 +230,24 @@
   .pp .g.m, .pp.open.m { color: #5B7FBF; }
   .pp.open.f { box-shadow: inset 0 0 0 1px #F3C9D0; }
   .pp.open.m { box-shadow: inset 0 0 0 1px #C8D6EF; }
+  .seg button { display: flex; justify-content: center; align-items: center; gap: 4px; }
+  .badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #E89A3C; color: #fff; font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; }
+  .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tot { border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; }
+  .tot span { font-size: 11px; color: var(--fg2); }
+  .tot b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .tot.get { background: var(--tint); } .tot.get b { color: var(--tint-fg); }
+  .tot.give { background: #FDF1E3; } .tot.give b { color: #B4661A; }
+  .pay-sh { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--fg2); padding: 0 4px; }
+  .pay-item { border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 8px; cursor: pointer; }
+  .pay-ih { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .pay-ih b { font-size: 14px; font-weight: 700; }
+  .pay-ih span { font-size: 12px; color: var(--fg2); white-space: nowrap; }
+  .pay-ih .when { margin-left: auto; font-size: 11px; color: var(--fg3); }
+  .pay-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .pay-row .nm { margin-right: auto; }
+  .pay-row .amt { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+  .pay-btn { border: 0; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--accent); color: var(--on); white-space: nowrap; }
   .short { font-size: 11px; font-weight: 500; line-height: 16px; padding: 1px 6px; border-radius: 999px; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
   .person.open { background: transparent; color: var(--fg3); box-shadow: inset 0 0 0 1px var(--line); padding: 4px 12px; font-weight: 400; }
   .memo { font-size: 12px; color: var(--fg2); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -273,6 +291,7 @@
     <div class="seg" role="group" aria-label="보기">
       <button type="button" data-mode="cal" aria-pressed="true">달력</button>
       <button type="button" data-mode="list" aria-pressed="false">다가오는 일정</button>
+      <button type="button" data-mode="pay" aria-pressed="false">정산<span class="badge" id="pay-badge" hidden></span></button>
     </div>
   </div>
   <div id="view" style="display: contents"></div>
@@ -663,9 +682,56 @@ function listHtml() {
   return h;
 }
 
+/* ---------- 정산 탭: 아직 안 받은 돈 / 안 보낸 돈을 모아서 ---------- */
+function payLists() {
+  const gets = [], gives = [];
+  events.forEach(ev => {
+    const club = ev.kind === "club";
+    if (ev.mine && !club) {
+      const s = settleOf(ev.courtFee, ev.ballPrice, ev.ballOwner, ev.names, 0);
+      const rows = sortFM(ev.ins).map(p => p.name).filter(n => n !== ME && ev.paid.indexOf(n) < 0)
+        .map(n => ({ who: n, amt: s.total ? s.due(n) : 0 }));
+      if (rows.length) gets.push({ ev, rows });
+    } else if (!ev.mine && !ev.myPaid) {
+      gives.push({ ev, amt: club ? ev.entryFee : ev.myDue });
+    }
+  });
+  return { gets, gives };
+}
+function payHtml() {
+  const { gets, gives } = payLists();
+  const getSum = gets.reduce((a, g) => a + g.rows.reduce((b, r) => b + Math.max(0, r.amt), 0), 0);
+  const giveSum = gives.reduce((a, g) => a + g.amt, 0);
+  const getCnt = gets.reduce((a, g) => a + g.rows.length, 0);
+  const head = ev => {
+    const lab = rel(ev.date, true);
+    return '<div class="pay-ih"><b>' + esc((ev.place || "장소 미정") + (ev.court ? " " + ev.court : "")) + '</b>' +
+      '<span>' + (ev.mine ? "내 코트" : ev.kind === "club" ? esc(ev.clubTag || "행사") : esc(ev.host ? ev.host + " 코트" : "남 코트")) + '</span>' +
+      '<span class="when">' + dateShort(ev.date) + (lab ? " " + lab : "") + '</span></div>';
+  };
+  let h = '<div class="totals"><div class="tot get"><span>받을 돈</span><b>' + won(getSum) + '</b></div>' +
+    '<div class="tot give"><span>보낼 돈</span><b>' + won(giveSum) + '</b></div></div>';
+  h += '<section class="group"><div class="pay-sh"><span>받을 돈</span><span>' + getCnt + '건</span></div><div class="list">' +
+    (gets.length ? gets.map(g => '<div class="pay-item" data-id="' + esc(g.ev.id) + '">' + head(g.ev) +
+      g.rows.map(r => '<div class="pay-row"><span class="nm">' + esc(r.who) + '</span><span class="amt">' +
+        (r.amt ? (r.amt < 0 ? "돌려줄 돈 " + won(-r.amt) : won(r.amt)) : "금액 미정") + '</span>' +
+        '<button type="button" class="pay-btn" data-pay="' + esc(r.who) + '">받음</button></div>').join("") + '</div>').join("")
+      : '<div class="empty">받을 돈을 다 받았어요.</div>') + '</div></section>';
+  h += '<section class="group"><div class="pay-sh"><span>보낼 돈</span><span>' + gives.length + '건</span></div><div class="list">' +
+    (gives.length ? gives.map(g => '<div class="pay-item" data-id="' + esc(g.ev.id) + '">' + head(g.ev) +
+      '<div class="pay-row"><span class="nm">' + esc(g.ev.host ? g.ev.host + "에게" : "내 몫") + '</span><span class="amt">' + (g.amt ? won(g.amt) : "금액 미정") + '</span>' +
+      '<button type="button" class="pay-btn" data-mypay>보냄</button></div></div>').join("")
+      : '<div class="empty">보낼 돈이 없어요.</div>') + '</div></section>';
+  return h;
+}
+function payCount() { const { gets, gives } = payLists(); return gets.length + gives.length; }
+function dateShort(key) { const d = parse(key); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")"; }
+
 function render() {
   document.querySelectorAll(".seg [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-  el("view").innerHTML = mode === "cal" ? calendarHtml() : listHtml();
+  const pc = payCount(), badge = el("pay-badge");
+  badge.hidden = !pc; badge.textContent = pc;
+  el("view").innerHTML = mode === "cal" ? calendarHtml() : mode === "pay" ? payHtml() : listHtml();
 }
 
 /* ---------- 화면 조작 ---------- */
