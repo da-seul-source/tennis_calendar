@@ -878,8 +878,7 @@ function renderDetail() {
 
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
-  const hm = t => { if (!t) return "?"; const [h, m] = t.split(":").map(Number); return h + (m ? ":" + String(m).padStart(2, "0") : ""); };
-  const when = dateShort(ev.date) + " " + (ev.start ? hm(ev.start) + "–" + hm(ev.end) + "시" : "시간 미정");
+  const when = dateShort(ev.date) + " " + (ev.start ? esc(ev.start) + " – " + esc(ev.end || "--:--") : "시간 미정");
   const sub = club ? "주최 " + who(ev.host)
     : "예약 " + (ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) + " · 캔볼 " + (ev.balls.length ? ev.balls.map(who).join(", ") : who(""));
   const kv = '<div class="vmeta"><b>' + when + '</b><span>' + sub + '</span></div>';
