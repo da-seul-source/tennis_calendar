@@ -476,6 +476,8 @@ const ME = "정다슬";
 const ME_GENDER = "F";
 /* 카톡 정산 요청 아래에 붙는 계좌. 비워 두면 계좌 줄이 빠진다 */
 const BANK = "";
+/* 토스 아이디 (toss.me/아이디). 적어 두면 정산 요청에 금액이 채워진 송금 링크가 붙는다 */
+const TOSS_ID = "";
 
 const app = initializeApp(firebaseConfig);
 let db;
@@ -943,6 +945,12 @@ function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
 /* 카톡에 나갈 이름: 저장된 이름 그대로 */
 function nick(n) { return n; }
 function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
+/* "toss.me/abc", "https://toss.me/abc/1000" 처럼 넣어도 아이디만 남긴다 */
+function tossId(v) { return str(v).replace(/^.*toss\.me\//i, "").replace(/[/?#].*$/, "").replace(/^@/, ""); }
+function tossLink(amount) {
+  const id = tossId(TOSS_ID);
+  return id && amount > 0 ? "https://toss.me/" + encodeURIComponent(id) + "/" + Math.round(amount) : "";
+}
 function shareText(ev, kind) {
   const day = dateShort(ev.date);
   const head = "🎾 " + day + " " + (ev.place ? ev.place + " " : "") + "테니스";
@@ -957,8 +965,14 @@ function shareText(ev, kind) {
       const who = left.length ? left : all;
       const same = who.every(n => s.due(n) === s.due(who[0]));
       L.push("", "💰 금액");
-      if (!who.length || (who.length === all.length && same)) L.push("1인 " + won(who.length ? s.due(who[0]) : s.per));
-      else who.forEach(n => L.push("· " + nick(n) + " " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : "")));
+      if (!who.length || (who.length === all.length && same)) {
+        const a = who.length ? s.due(who[0]) : s.per;
+        L.push("1인 " + won(a));
+        if (tossLink(a)) L.push("👉 " + tossLink(a));
+      } else who.forEach(n => {
+        L.push("· " + nick(n) + " " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : ""));
+        if (tossLink(s.due(n))) L.push("   " + tossLink(s.due(n)));
+      });
     }
     const bank = (BANK);
     if (bank) L.push("", "💳 방법", bank);
