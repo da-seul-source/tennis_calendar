@@ -229,6 +229,7 @@
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
+  .lnk-add { justify-self: start; border: 0; background: none; padding: 4px; font-size: 13px; font-weight: 500; color: var(--accent-text); }
   .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
   .cells .cell { background: var(--soft); border-radius: 10px; padding: 7px 10px; font-size: 13px; }
   .cells .cell span { display: block; font-size: 11px; color: var(--fg2); }
@@ -431,7 +432,8 @@
         </label>
       </div>
 
-      <div class="fld"><label for="f-memo">메모</label><textarea id="f-memo" placeholder="주차, 준비물 등" maxlength="400"></textarea></div>
+      <button type="button" class="lnk-add" id="f-memo-add">+ 메모</button>
+      <div class="fld" id="f-memo-box"><label for="f-memo">메모</label><textarea id="f-memo" placeholder="주차, 준비물 등" maxlength="400"></textarea></div>
       <p class="err" id="f-err" hidden></p>
     </div>
     <div class="sh-foot">
@@ -1100,7 +1102,8 @@ function renderSettle() {
       (d === null ? "내 몫을 보냈으면 켜요." : d < 0 ? won(-d) + " 받을 차례예요. 받았으면 켜요." : "내 몫 " + won(d) + "을 보냈으면 켜요.");
   }
   // 보여 줄 게 없으면 정산 칸째로 숨긴다
-  el("f-settle").hidden = el("f-ledger").hidden && el("f-payrows").hidden && el("f-mypaid-row").hidden;
+  // 정산(받음/보냄 체크)은 상세 화면에서 한다. 값은 그대로 저장되게 숨기기만.
+  el("f-settle").hidden = true;
 }
 function renderKind() {
   const club = F.kind === "club";
@@ -1155,6 +1158,7 @@ function openForm(dateKey, ev) {
   el("f-start").value = ev && ev.start ? ev.start : "20:00";
   el("f-end").value = ev && ev.end ? ev.end : "22:00";
   el("f-memo").value = ev ? ev.memo : "";
+  el("f-memo-box").hidden = !el("f-memo").value; el("f-memo-add").hidden = !!el("f-memo").value;
   el("f-fee").value = ev && ev.courtFee ? ev.courtFee : "";
   el("f-bprice").value = ev && ev.ballPrice ? ev.ballPrice : "";
   el("f-entry").value = ev && ev.entryFee ? ev.entryFee : "";
@@ -1180,6 +1184,7 @@ function openForm(dateKey, ev) {
   el("dlg").showModal();
 }
 
+el("f-memo-add").addEventListener("click", () => { el("f-memo-add").hidden = true; el("f-memo-box").hidden = false; el("f-memo").focus(); });
 el("f-types").addEventListener("click", e => {
   const b = e.target.closest("[data-type]");
   if (!b) return;
