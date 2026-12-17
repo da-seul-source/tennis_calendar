@@ -911,11 +911,11 @@ function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
 function nick(n) { return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n; }
 function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
 function shareText(ev, kind) {
-  const day = dateShort(ev.date);
+  const day = dateShort(ev.date).replace("(", " (");
   const L = [];
   if (kind === "pay") {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
-    L.push("🎾" + day + " " + (ev.place || "테니스") + " 정산🎾", "", day.replace("(", " (") + " 정산입니다!", "");
+    L.push("🎾" + day + " " + (ev.place || "테니스") + " 정산", "", day + " 정산입니다!", "");
     if (s.total && s.n) L.push("- 금액 : " + won(s.per));
     L.push("- 정산 방식 : " + (BANK));
     return L.join("\n");
@@ -925,7 +925,7 @@ function shareText(ev, kind) {
   const open = cap ? Math.max(0, cap - ev.names.length) : 0;
   const ppl = sortFM(ev.ins).map(p => nick(p.name)).concat(Array(open).fill("미정"));
   const where = (ev.place || "장소 미정") + (ev.court ? " " + ev.court + (/^\d+$/.test(ev.court) ? "번" : "") : "");
-  L.push("🎾" + day + " " + (ev.place || "테니스") + " 일정🎾", "", day.replace("(", " (") + " 일정 공유드립니다🫠", "", "- 장소 : " + where, "- 일정 : " + day + (time ? " " + time : ""));
+  L.push("🎾" + day + " " + (ev.place || "테니스") + " 일정", "", day + " 일정 공유드립니다🫠", "", "- 장소 : " + where, "- 일정 : " + day + (time ? " " + time : ""));
   if (ppl.length) L.push("- 인원 : 총 " + ppl.length + "명", "- 참석자 : " + ppl.join(", "));
   return L.join("\n");
 }
