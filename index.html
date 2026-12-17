@@ -760,7 +760,7 @@ function payHtml() {
   return h;
 }
 function payCount() { const { gets, gives } = payLists(); return gets.length + gives.length; }
-function dateShort(key) { const d = parse(key); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")"; }
+function dateShort(key) { const d = parse(key); return (d.getMonth() + 1) + "/" + d.getDate() + " (" + DOW[d.getDay()] + ")"; }
 
 function render() {
   document.querySelectorAll(".seg [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
@@ -911,7 +911,7 @@ function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
 function nick(n) { return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n; }
 function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
 function shareText(ev, kind) {
-  const day = dateShort(ev.date).replace("(", " (");
+  const day = dateShort(ev.date);
   const L = [];
   if (kind === "pay") {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
