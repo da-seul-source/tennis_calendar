@@ -945,38 +945,36 @@ function nick(n) { return n; }
 function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
 function shareText(ev, kind) {
   const day = dateShort(ev.date);
+  const head = "🎾 " + day + " " + (ev.place ? ev.place + " " : "") + "테니스";
   const L = [];
   if (kind === "pay") {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
-    L.push("🎾" + day + " " + (ev.place || "테니스") + " 정산", "", "테니스 정산 진행합니다!", "");
+    L.push(head + " 정산", "", "함께 쳐주셔서 감사해요!", "아래 금액 보내주시면 정산 끝이에요 😊");
     if (s.total && s.n) {
-      // 모두 안 냈고 금액도 같으면 한 줄, 아니면 아직 안 낸 사람만 사람별로
+      // 모두 안 냈고 금액도 같으면 1인 금액 한 줄, 아니면 아직 안 낸 사람만 사람별로
       const all = payers(ev).filter(n => s.due(n) > 0);
       const left = all.filter(n => ev.paid.indexOf(n) < 0);
       const who = left.length ? left : all;
       const same = who.every(n => s.due(n) === s.due(who[0]));
-      if (!who.length || (who.length === all.length && same)) L.push("- 금액 : " + won(who.length ? s.due(who[0]) : s.per));
-      else {
-        L.push("- 금액");
-        who.forEach(n => L.push(nick(n) + " : " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : "")));
-        L.push("");
-      }
+      L.push("", "💰 금액");
+      if (!who.length || (who.length === all.length && same)) L.push("1인 " + won(who.length ? s.due(who[0]) : s.per));
+      else who.forEach(n => L.push("· " + nick(n) + " " + won(s.due(n)) + (s.due(n) < s.per && ev.balls.indexOf(n) >= 0 ? " (캔볼 제외)" : "")));
     }
     const bank = (BANK);
-    if (bank) L.push("- 정산 방식 : " + bank);
-    return L.join("\n").replace(/\n+$/, "");
+    if (bank) L.push("", "💳 방법", bank);
+    return L.join("\n");
   }
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
   const cap = ev.capF + ev.capM;
   const where = (ev.place || "장소 미정") + (ev.court ? " " + ev.court + (/^\d+$/.test(ev.court) ? "번" : "") : "");
   const names = sortFM(ev.ins).map(p => nick(p.name));
-  L.push("🎾" + day + " " + (ev.place || "테니스") + " 일정", "", "테니스 일정 공유드려요!", "", "- 장소 : " + where);
-  if (time) L.push("- 일시 : " + day + " " + time);
-  if (names.length) L.push("- 참석 : " + names.join(", ") + " (" + (cap ? names.length + "/" + cap : names.length) + "명)");
+  L.push(head, "", "이번 테니스 일정 알려드려요!", "", "📍 장소", where);
+  if (time) L.push("", "🕗 시간", day + " " + time);
+  if (names.length) { L.push("", "👥 참석 (" + (cap ? names.length + "/" + cap : names.length + "명") + ")"); names.forEach(n => L.push("· " + n)); }
   if (cap && names.length < cap) {
     const g = gaps(ev), want = [];
-    if (g.nF) want.push("여 " + g.nF + "명"); if (g.nM) want.push("남 " + g.nM + "명"); if (g.rest) want.push((want.length ? "아무나 " : "") + g.rest + "명");
-    if (want.length) L.push("- 모집 : " + want.join(", ") + " 구해요!");
+    if (g.nF) want.push("여 " + g.nF + "명"); if (g.nM) want.push("남 " + g.nM + "명"); if (g.rest) want.push((want.length ? "성별 무관 " : "") + g.rest + "명");
+    if (want.length) L.push("", "🙋 모집", want.join(", ") + " 더 구해요!");
   }
   return L.join("\n");
 }
