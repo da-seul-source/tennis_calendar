@@ -229,6 +229,23 @@
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
+  .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .cells .cell { background: var(--soft); border-radius: 10px; padding: 7px 10px; font-size: 13px; }
+  .cells .cell span { display: block; font-size: 11px; color: var(--fg2); }
+  .cells .cell b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .sbox { background: var(--soft); border-radius: 14px; padding: 12px 12px 4px; font-size: 13px; }
+  .sbox .sum { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .sbox .sum b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .sbox .sum small { font-size: 12px; color: var(--fg2); }
+  .sbox .calc { font-size: 12px; color: var(--fg2); margin-top: 2px; padding-bottom: 8px; border-bottom: 1px dashed #D9DCE1; }
+  .sbox .calc:first-child { margin-top: 0; }
+  .sbox .prow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .sbox .prow:last-child { border-bottom: 0; }
+  .sbox .prow .nm { font-weight: 500; margin-right: auto; }
+  .sbox .prow .amt { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+  .sbox .prow button { border: 0; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--bg, #fff); color: var(--fg2); }
+  .sbox .prow button[aria-pressed="true"] { background: var(--tint); color: var(--tint-fg); }
+  .sbox .prow button[aria-pressed="true"]::before { content: "✓ "; }
   .v-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .v-lh .lnk { border: 0; background: none; padding: 4px 2px; font-size: 12px; font-weight: 500; color: var(--accent-text); display: inline-flex; align-items: center; gap: 4px; }
   .v-lh .lnk svg { width: 14px; height: 14px; }
@@ -858,53 +875,53 @@ function renderDetail() {
 
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
-  let kv = '<div class="kv"><span>일시</span><b>' + dateTitle(ev.date) + ' ' + esc(ev.start || "--:--") + ' – ' + esc(ev.end || "--:--") + '</b></div>' +
-    '<div class="kv"><span>' + (club ? "주최" : "예약자") + '</span><b>' + (club ? who(ev.host) : ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) + '</b></div>' +
-    (club ? '' : '<div class="kv"><span>캔볼</span><b>' + (ev.balls.length ? ev.balls.map(who).join(", ") : who("")) + '</b></div>') +
-    '<div class="kv"><span>인원</span><b>' + (cap ? "여 " + ev.capF + ", 남 " + ev.capM : "제한 없음") + '</b></div>';
+  const cell = (k, v) => '<div class="cell"><span>' + k + '</span><b>' + v + '</b></div>';
+  const kv = cell("일시", dateShort(ev.date) + " " + esc(ev.start || "--:--") + "–" + esc(ev.end || "--:--")) +
+    cell("인원", cap ? "여 " + ev.capF + ", 남 " + ev.capM : "제한 없음") +
+    cell(club ? "주최" : "예약자", club ? who(ev.host) : ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) +
+    (club ? '' : cell("캔볼", ev.balls.length ? ev.balls.map(who).join(", ") : who("")));
 
   // 참석자 + 빈자리
   const left = cap ? Math.max(0, cap - ev.names.length) : 0;
   let ppl = sortFM(ev.ins).map(p => '<span class="pp">' + esc(p.name) + gTag(p.gender) + '</span>').join("");
   if (!past && cap) ppl += openSlots(ev);
 
-  // 비용·정산: 코트·남 코트·행사 모두 같은 모양 (금액 상자 + 사람별 줄)
+  // 정산: 박스 하나 (맨 위 1인 금액, 계산식, 사람별 금액 + 받음)
   const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, club ? ev.entryFee : 0, ev.hosts);
   const amt = n => n ? won(n) : "–";
-  const box = rows => '<div class="ledger">' + rows + '</div>';
-  const line = (k, v, total) => '<div class="ln' + (total ? ' total' : '') + '"><span>' + k + '</span><span>' + v + '</span></div>';
-  let cost;
-  if (club) cost = box('<div class="ln total solo"><span>참가비 (1인)</span><span>' + amt(ev.entryFee) + '</span></div>');
-  else if (!ev.mine) cost = box('<div class="ln total solo"><span>내가 낼 돈</span><span>' + amt(ev.myDue) + '</span></div>');
-  else cost = box(line("코트비" + (s.courts > 1 ? " (" + s.courts + "면)" : ""), amt(ev.courtFee * s.courts)) +
-    (ev.ballPrice ? line("캔볼" + (s.nb > 1 ? " (" + s.nb + "캔)" : ""), won(ev.ballPrice * Math.max(1, s.nb)) + (ev.balls.length ? ' (' + ev.balls.map(who).join(", ") + ')' : '')) : '') +
-    line("1인 (" + s.n + "명)", s.total && s.n ? won(s.per) : "–", true) +
-    (s.courts > 1 && s.total && s.n ? '<div class="note">내가 받을 돈 ' + won(Math.max(0, s.net(ME))) + ' (내 코트비' + (ev.ball ? "·캔볼" : "") + '에서 내 몫을 뺀 돈)</div>' : ''));
-
+  const toggle = (attr, on, yes, no) => '<button type="button" ' + attr + ' aria-pressed="' + on + '">' + (on ? yes : no) + '</button>';
   let settle;
-  if (ev.mine) {
+  if (ev.mine && !club) {
     const others = payers(ev);
-    settle = others.length
-      ? '<div class="payrows">' + others.map(n => {
-          const ok = ev.paid.indexOf(n) >= 0, d = s.due(n);
-          return '<div class="payrow"><span class="nm">' + esc(n) + '</span><span class="amt">' + (s.total ? (d < 0 ? "돌려줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
-            '<button type="button" data-vpay="' + esc(n) + '" aria-pressed="' + ok + '">' + (ok ? "받음" : "안 받음") + '</button></div>';
-        }).join("") + '</div>'
-      : box('<div class="note">정산할 사람이 없어서 정산 완료로 표시돼요.</div>');
-    if (others.length && ev.hosts.length > 1) settle = '<p class="hint" style="margin: 0 0 6px">나한테 보낸 사람만 받음으로 체크해요.</p>' + settle;
+    const got = others.filter(n => ev.paid.indexOf(n) >= 0).length;
+    const n0 = x => Math.round(x).toLocaleString("ko-KR");
+    const calc = s.total && s.n
+      ? "코트 " + n0(ev.courtFee) + (s.courts > 1 ? "×" + s.courts : "") +
+        (s.nb ? " + 캔볼 " + n0(ev.ballPrice) + (s.nb > 1 ? "×" + s.nb : "") + " (" + ev.balls.map(n => n === ME ? "나" : esc(n)).join(", ") + ")" : "") +
+        " ÷ " + s.n + "명"
+      : "코트비를 넣으면 1인 금액이 나와요.";
+    settle = '<div class="sbox">' +
+      '<div class="sum"><b>' + (s.total && s.n ? "1인 " + won(s.per) : "1인 –") + '</b>' + (others.length ? '<small>받음 ' + got + '/' + others.length + '</small>' : '') + '</div>' +
+      '<div class="calc">' + calc + (s.courts > 1 && s.total && s.n ? '<br>내가 받을 돈 ' + won(Math.max(0, s.net(ME))) + ' · 나한테 보낸 사람만 받음으로 체크' : '') + '</div>' +
+      (others.length ? others.map(n => {
+        const d = s.due(n);
+        return '<div class="prow"><span class="nm">' + esc(n) + '</span><span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
+          toggle('data-vpay="' + esc(n) + '"', ev.paid.indexOf(n) >= 0, d < 0 ? "줌" : "받음", d < 0 ? "안 줌" : "안 받음") + '</div>';
+      }).join("") : '<div class="calc" style="border: 0">정산할 사람이 없어서 정산 완료로 표시돼요.</div>') +
+      '</div>';
   } else {
     // 남 코트·행사: 내가 보낼 돈 한 줄
     const due = club ? ev.entryFee : ev.myDue;
-    settle = '<div class="payrows"><div class="payrow"><span class="nm">' + (ev.host ? who(ev.host) + "에게" : "내 몫") + '</span>' +
-      '<span class="amt">' + (due ? won(due) : "") + '</span>' +
-      '<button type="button" data-vmypay aria-pressed="' + ev.myPaid + '">' + (ev.myPaid ? "보냄" : "안 보냄") + '</button></div></div>';
+    settle = '<div class="sbox">' + (club ? '<div class="calc">참가비 (1인) ' + amt(ev.entryFee) + '</div>' : '') +
+      '<div class="prow"><span class="nm">' + (ev.host ? who(ev.host) + "에게" : "내 몫") + '</span><span class="amt">' + (due ? won(due) : "") + '</span>' +
+      toggle("data-vmypay", ev.myPaid, "보냄", "안 보냄") + '</div></div>';
   }
 
   el("v-body").innerHTML =
-    '<div class="kvs">' + kv + '</div>' +
+    '<div class="cells">' + kv + '</div>' +
     '<div class="v-sec"><span class="lbl">참석자</span>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
     '<div class="v-sec"><div class="v-lh"><span class="lbl">정산</span>' +
-      (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-1 3.6c-.1.3.3.6.6.4l4.3-2.9c.3 0 .6.1.9.1 5 0 9-3.1 9-7s-4-7.1-9-7.1z\"/></svg>정산 요청</button>' : '') + '</div>' + (ev.mine ? cost : '') + settle + '</div>' +
+      (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-1 3.6c-.1.3.3.6.6.4l4.3-2.9c.3 0 .6.1.9.1 5 0 9-3.1 9-7s-4-7.1-9-7.1z\"/></svg>정산 요청</button>' : '') + '</div>' + settle + '</div>' +
     (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
 }
 el("v-share").addEventListener("click", () => { const ev = findEvent(viewId); if (ev) shareOut(shareText(ev, "ev")); });
@@ -919,7 +936,14 @@ function shareText(ev, kind) {
   if (kind === "pay") {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
     L.push("🎾" + day + " " + (ev.place || "테니스") + " 정산", "", day + " 정산입니다!", "");
-    if (s.total && s.n) L.push("- 금액 : " + won(s.per));
+    if (s.total && s.n) {
+      // 받을 사람 금액이 다 같으면 한 줄, 다르면 금액별로 묶어서 사람별로
+      const who = (unpaid(ev).length ? unpaid(ev) : payers(ev)).filter(n => s.due(n) > 0);
+      const groups = [];
+      who.forEach(n => { const d = s.due(n), g = groups.find(x => x.d === d); if (g) g.ns.push(nick(n)); else groups.push({ d: d, ns: [nick(n)] }); });
+      if (groups.length > 1) { L.push("- 금액"); groups.forEach(g => L.push("  " + g.ns.join(", ") + " : " + won(g.d))); }
+      else L.push("- 금액 : " + won(groups.length ? groups[0].d : s.per));
+    }
     L.push("- 정산 방식 : " + (BANK));
     return L.join("\n");
   }
