@@ -226,13 +226,14 @@
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
   .vmeta { display: grid; gap: 4px; padding: 0 4px; }
-  .cells .cell.wide { grid-column: 1 / -1; }
-  .cells .cell.sub { padding: 8px 12px; }
-  .cells .cell.sub b { color: var(--fg2); }
+
+  .cells .wide { grid-column: 1 / -1; }
+  .vbox { background: var(--soft); border-radius: 12px; padding: 12px; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .cells .sub .vbox { color: var(--fg2); }
   .vmeta b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .vmeta span { font-size: 11px; color: var(--fg3); }
   .v-lh .cnt { font-size: 12px; font-weight: 500; color: var(--fg2); padding-right: 2px; }
-  .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px 8px; }
   .cells .cell { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: 11px; display: grid; gap: 2px; }
   .cells .cell span { display: block; font-size: 11px; color: var(--fg2); }
   .cells .cell b { font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -880,7 +881,7 @@ function renderDetail() {
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
   const when = dateShort(ev.date) + " " + (ev.start ? esc(ev.start) + " – " + esc(ev.end || "--:--") : "시간 미정");
-  const cell = (k, v, cls) => '<div class="cell' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>';
+  const cell = (k, v, cls) => '<div class="v-sec' + (cls ? ' ' + cls : '') + '"><span class="lbl">' + k + '</span><div class="vbox">' + v + '</div></div>';
   const kv = '<div class="cells">' + cell("일시", when, "wide") +
     (club ? cell("주최", who(ev.host), "wide sub")
       : cell("예약자", ev.hosts.length ? ev.hosts.map(who).join(", ") : who(""), "sub") +
