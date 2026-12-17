@@ -937,12 +937,11 @@ function shareText(ev, kind) {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
     L.push("🎾" + day + " " + (ev.place || "테니스") + " 정산", "", day + " 정산입니다!", "");
     if (s.total && s.n) {
-      // 받을 사람 금액이 다 같으면 한 줄, 다르면 금액별로 묶어서 사람별로
+      // 받을 사람 금액이 다 같으면 한 줄, 다르면 한 사람씩
       const who = (unpaid(ev).length ? unpaid(ev) : payers(ev)).filter(n => s.due(n) > 0);
-      const groups = [];
-      who.forEach(n => { const d = s.due(n), g = groups.find(x => x.d === d); if (g) g.ns.push(nick(n)); else groups.push({ d: d, ns: [nick(n)] }); });
-      if (groups.length > 1) { L.push("- 금액"); groups.forEach(g => L.push("  " + g.ns.join(", ") + " : " + won(g.d))); }
-      else L.push("- 금액 : " + won(groups.length ? groups[0].d : s.per));
+      const same = who.every(n => s.due(n) === s.due(who[0]));
+      if (who.length && !same) { L.push("- 금액"); who.forEach(n => L.push(nick(n) + " : " + won(s.due(n)))); }
+      else L.push("- 금액 : " + won(who.length ? s.due(who[0]) : s.per));
     }
     L.push("- 정산 방식 : " + (BANK));
     return L.join("\n");
