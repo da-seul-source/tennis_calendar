@@ -1494,6 +1494,30 @@ el("form").addEventListener("submit", e => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 
 render();
+/* ---------- 새 버전 자동 새로고침 ----------
+   홈 화면 앱은 예전 화면을 붙잡고 있기 쉽다. 열 때마다(그리고 다시 볼 때마다) 서버의 페이지와
+   지금 띄운 페이지를 비교해서 바뀌었으면 새로고침한다. 무언가 입력 중(팝업 열림)일 땐 건드리지 않는다 */
+(function autoUpdate() {
+  const url = location.pathname;
+  let loaded = null;
+  fetch(url, { cache: "force-cache" }).then(r => (r.ok ? r.text() : null)).then(t => { loaded = t; }).catch(() => {});
+  async function check() {
+    if (!loaded || document.visibilityState !== "visible" || document.querySelector("dialog[open]")) return;
+    try {
+      const r = await fetch(url, { cache: "no-cache" });   // 서버에 확인하고, 바뀌었으면 캐시도 새것으로 바뀐다
+      if (!r.ok) return;
+      const t = await r.text();
+      if (!t || t === loaded) return;
+      let last = 0;
+      try { last = +(sessionStorage.getItem("tc-reload") || 0); sessionStorage.setItem("tc-reload", String(Date.now())); } catch (e) {}
+      if (Date.now() - last < 60000) return;   // 혹시 모를 새로고침 반복 막기
+      location.reload();
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => setTimeout(check, 500));
+  setTimeout(check, 2500);
+  setInterval(check, 10 * 60 * 1000);
+})();
 </script>
 </body>
 </html>
