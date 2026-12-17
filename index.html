@@ -945,7 +945,7 @@ function shareText(ev, kind) {
       if (who.length && !same) { L.push("- 금액"); who.forEach(n => L.push(nick(n) + " : " + won(s.due(n)))); }
       else L.push("- 금액 : " + won(who.length ? s.due(who[0]) : s.per));
     }
-    L.push("- 정산 방식 : " + (BANK));
+    L.push("", "- 정산 방식 : " + (BANK));
     return L.join("\n");
   }
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
