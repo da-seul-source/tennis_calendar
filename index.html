@@ -111,7 +111,7 @@
   .gh em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--accent-text); }
   .group.past .gh h3, .group.past .gh em { color: var(--fg3); }
   .list { display: grid; gap: 12px; }
-  .ev { border-radius: 16px; padding: 16px; display: grid; gap: 8px; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+  .ev { border-radius: 16px; padding: 16px; display: grid; gap: 10px; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
   .ev.past { opacity: .5; filter: grayscale(.8); }
   .hd { display: grid; gap: 2px; }
   .r1 { display: flex; align-items: center; gap: 8px; min-height: 22px; }
@@ -124,7 +124,7 @@
   .settle.ok { color: var(--tint-fg); background: var(--tint); }
   .settle.sum { color: var(--fg2); background: var(--soft); cursor: default; }
   .ppl { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pp { font-size: 11px; font-weight: 500; line-height: 16px; padding: 2px 8px; border-radius: 999px; background: var(--soft); white-space: nowrap; border: 0; }
+  .pp { font-size: 12px; font-weight: 500; line-height: 18px; padding: 2px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; border: 0; }
   .pp.open { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg3); }
   button.pp { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg2); }
   button.pp.paid { background: var(--tint); color: var(--tint-fg); box-shadow: none; }
@@ -162,9 +162,9 @@
     box-shadow: 0 24px 60px -20px rgba(0,0,0,.35);
   }
   .sh-head { display: flex; align-items: center; gap: 8px; padding: 16px 16px 12px; }
-  .sh-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .sh-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
   .x { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--soft); color: var(--fg2); font-size: 14px; display: grid; place-items: center; }
-  .sh-body { padding: 4px 16px 16px; overflow-y: auto; display: grid; gap: 16px; }
+  .sh-body { padding: 4px 16px 20px; overflow-y: auto; display: grid; gap: 22px; }
   .sh-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
   .sh-foot .sp { flex: 1; }
   .btn { border: 0; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--soft); color: var(--fg2); }
@@ -172,7 +172,7 @@
   .btn.danger { background: transparent; color: var(--sun); padding: 0 8px; }
   a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
-  .fld { display: grid; gap: 6px; min-width: 0; }
+  .fld { display: grid; gap: 8px; min-width: 0; }
   .fld > label:not(.switch-row), .lbl { font-size: 12px; font-weight: 500; color: var(--fg2); padding-left: 4px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row.court-row { grid-template-columns: 1fr 96px; }
@@ -207,7 +207,7 @@
   .switch:checked { background: var(--accent-text); }
   .switch:checked::after { transform: translateX(18px); }
   .err { font-size: 12px; color: var(--sun); }
-  .hint { font-size: 11px; color: var(--fg3); padding-left: 4px; }
+  .hint { font-size: 12px; color: var(--fg3); padding-left: 4px; }
   .opt.paid[aria-pressed="true"] { background: var(--tint); color: var(--tint-fg); }
   .opt.paid[aria-pressed="true"]::before { content: "✓ "; }
 
@@ -224,21 +224,21 @@
   .kv:first-child { padding-top: 0; }
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
-  .v-sec { display: grid; gap: 8px; }
-  .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
-  .cells .cell { background: var(--soft); border-radius: 10px; padding: 7px 10px; font-size: 13px; }
-  .cells .cell span { display: block; font-size: 11px; color: var(--fg2); }
-  .cells .cell b { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .sbox { background: var(--soft); border-radius: 14px; padding: 12px 12px 4px; font-size: 13px; }
+  .v-sec { display: grid; gap: 10px; }
+  .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .cells .cell { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: grid; gap: 2px; }
+  .cells .cell span { display: block; font-size: 12px; font-weight: 500; color: var(--fg2); }
+  .cells .cell b { font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .sbox { background: var(--soft); border-radius: 14px; padding: 12px 14px 4px; font-size: 14px; }
   .sbox .sum { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .sbox .sum b { font-size: 18px; font-variant-numeric: tabular-nums; }
   .sbox .sum small { font-size: 12px; color: var(--fg2); }
   .sbox .calc { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--fg2); padding-bottom: 8px; border-bottom: 1px dashed #D9DCE1; }
   .sbox .calc small { flex: none; font-size: 12px; }
-  .sbox .prow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .sbox .prow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
   .sbox .prow:last-child { border-bottom: 0; }
   .sbox .prow .nm { font-weight: 500; margin-right: auto; }
-  .sbox .prow .amt { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+  .sbox .prow .amt { font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; }
   .sbox .prow button { border: 0; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--bg, #fff); color: var(--fg2); }
   .sbox .prow button[aria-pressed="true"] { background: var(--tint); color: var(--tint-fg); }
   .sbox .prow button[aria-pressed="true"]::before { content: "✓ "; }
@@ -251,11 +251,11 @@
   .kk svg { width: 12px; height: 12px; }
   .opt.plus { padding: 0; width: 36px; min-width: 36px; font-size: 17px; line-height: 1; }
   .v-lh .lnk svg { color: #3A1D1D; background: #FEE500; border-radius: 50%; padding: 2px; width: 18px; height: 18px; }
-  .v-memo { font-size: 13px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 12px; background: var(--soft); }
+  .v-memo { font-size: 14px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 12px; background: var(--soft); }
   .mypay { border: 0; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 500; }
   .mypay.no { background: transparent; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; }
   .mypay.ok { background: var(--tint); color: var(--tint-fg); }
-  .pp .g { font-size: 10px; font-weight: 500; margin-left: 4px; }
+  .pp .g { font-size: 11px; font-weight: 500; margin-left: 4px; }
   .pp .g.f, .pp.open.f { color: #D2697A; }
   .pp .g.m, .pp.open.m { color: #5B7FBF; }
   .pp.open.f { box-shadow: inset 0 0 0 1px #F3C9D0; }
@@ -264,19 +264,19 @@
   .badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #E89A3C; color: #fff; font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; }
   .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .tot { border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; }
-  .tot span { font-size: 11px; color: var(--fg2); }
+  .tot span { font-size: 12px; font-weight: 500; color: var(--fg2); }
   .tot b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .tot.get { background: var(--tint); } .tot.get b { color: var(--tint-fg); }
   .tot.give { background: #FDF1E3; } .tot.give b { color: #B4661A; }
   .pay-sh { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--fg2); padding: 0 4px; }
-  .pay-item { border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 8px; cursor: pointer; }
+  .pay-item { border-radius: 16px; padding: 14px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 10px; cursor: pointer; }
   .pay-ih { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .pay-ih b { font-size: 14px; font-weight: 700; }
   .pay-ih span { font-size: 12px; color: var(--fg2); white-space: nowrap; }
-  .pay-ih .when { margin-left: auto; font-size: 11px; color: var(--fg3); }
-  .pay-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .pay-ih .when { margin-left: auto; font-size: 12px; color: var(--fg3); }
+  .pay-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
   .pay-row .nm { margin-right: auto; }
-  .pay-row .amt { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+  .pay-row .amt { font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; }
   .pay-btn { border: 0; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--accent); color: var(--on); white-space: nowrap; }
   .short { font-size: 11px; font-weight: 500; line-height: 16px; padding: 1px 6px; border-radius: 999px; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
   .person.open { background: transparent; color: var(--fg3); box-shadow: inset 0 0 0 1px var(--line); padding: 4px 12px; font-weight: 400; }
@@ -873,7 +873,8 @@ function renderDetail() {
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
   const cell = (k, v) => '<div class="cell"><span>' + k + '</span><b>' + v + '</b></div>';
-  const kv = cell("일시", dateShort(ev.date) + " " + esc(ev.start || "--:--") + "–" + esc(ev.end || "--:--")) +
+  const hm = t => { if (!t) return "?"; const [h, m] = t.split(":").map(Number); return h + (m ? ":" + String(m).padStart(2, "0") : ""); };
+  const kv = cell("일시", dateShort(ev.date) + " " + (ev.start ? hm(ev.start) + "–" + hm(ev.end) + "시" : "시간 미정")) +
     cell("인원", cap ? "여 " + ev.capF + ", 남 " + ev.capM : "제한 없음") +
     cell(club ? "주최" : "예약자", club ? who(ev.host) : ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) +
     (club ? '' : cell("캔볼", ev.balls.length ? ev.balls.map(who).join(", ") : who("")));
