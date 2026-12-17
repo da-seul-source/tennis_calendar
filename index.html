@@ -953,10 +953,10 @@ function shareText(ev, kind) {
       // 받을 사람 금액이 다 같으면 한 줄, 다르면 한 사람씩
       const who = (unpaid(ev).length ? unpaid(ev) : payers(ev)).filter(n => s.due(n) > 0);
       const same = who.every(n => s.due(n) === s.due(who[0]));
-      if (who.length && !same) { L.push("- 금액"); who.forEach(n => L.push(nick(n) + " : " + won(s.due(n)))); }
+      if (who.length && !same) { L.push("- 금액"); who.forEach(n => L.push(nick(n) + " : " + won(s.due(n)))); L.push(""); }
       else L.push("- 금액 : " + won(who.length ? s.due(who[0]) : s.per));
     }
-    L.push("", "- 정산 방식 : " + (BANK));
+    L.push("- 정산 방식 : " + (BANK));
     return L.join("\n");
   }
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
