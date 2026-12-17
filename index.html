@@ -302,7 +302,7 @@
   .pay-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
   .pay-row .nm { margin-right: auto; }
   .pay-row .amt { font-size: 11px; color: var(--fg2); font-variant-numeric: tabular-nums; }
-  .pay-btn { border: 0; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 400; background: var(--accent); color: var(--on); white-space: nowrap; }
+  .pay-btn { border: 0; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 400; background: var(--soft); color: var(--fg2); white-space: nowrap; }
   .short { font-size: 11px; font-weight: 500; line-height: 16px; padding: 1px 6px; border-radius: 999px; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
   .person.open { background: transparent; color: var(--fg3); box-shadow: inset 0 0 0 1px var(--line); padding: 4px 12px; font-weight: 400; }
   .memo { font-size: 12px; color: var(--fg2); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -811,12 +811,12 @@ function payHtml() {
       (g.cap !== null ? '<div class="pay-row"><span class="nm" style="color: var(--fg2)">나한테 올 돈 ' + won(g.cap) + ' 남음 · 나머지는 ' + esc(g.ev.host) + '에게</span></div>' : '') +
       g.rows.map(r => '<div class="pay-row"><span class="nm">' + esc(r.who) + '</span><span class="amt">' +
         (r.amt ? (r.amt < 0 ? "돌려줄 돈 " + won(-r.amt) : won(r.amt)) : "금액 미정") + '</span>' +
-        '<button type="button" class="pay-btn" data-pay="' + esc(r.who) + '">받음</button></div>').join("") + '</div>').join("")
+        '<button type="button" class="pay-btn" data-pay="' + esc(r.who) + '" aria-label="' + esc(r.who) + ' 받음으로 표시">안 받음</button></div>').join("") + '</div>').join("")
       : '<div class="empty">받을 돈을 다 받았어요.</div>') + '</div></section>';
   h += '<section class="group"><div class="pay-sh"><span>보낼 돈</span><span>' + gives.length + '건</span></div><div class="list">' +
     (gives.length ? gives.map(g => '<div class="pay-item" data-id="' + esc(g.ev.id) + '">' + head(g.ev) +
       '<div class="pay-row"><span class="nm">' + esc(g.ev.host ? g.ev.host + "에게" : "내 몫") + '</span><span class="amt">' + (g.amt ? won(g.amt) : "금액 미정") + '</span>' +
-      '<button type="button" class="pay-btn" data-mypay>보냄</button></div></div>').join("")
+      '<button type="button" class="pay-btn" data-mypay aria-label="보냄으로 표시">안 보냄</button></div></div>').join("")
       : '<div class="empty">보낼 돈이 없어요.</div>') + '</div></section>';
   return h;
 }
@@ -875,8 +875,9 @@ el("view").addEventListener("click", e => {
   const ev = findEvent(art.dataset.id);
   if (!ev) return;
   const pay = t.closest("[data-pay]");
-  if (pay) { togglePaid(ev, pay.dataset.pay); return; }
-  if (t.closest("[data-mypay]")) { toggleMyPaid(ev); return; }
+  // 정산 탭에서 누르면 목록에서 빠지니까, 무슨 일이 있었는지 알려 준다
+  if (pay) { togglePaid(ev, pay.dataset.pay); if (mode === "pay") toast(pay.dataset.pay + " 받음으로 표시했어요."); return; }
+  if (t.closest("[data-mypay]")) { toggleMyPaid(ev); if (mode === "pay") toast("보냄으로 표시했어요."); return; }
   openView(ev);
 });
 function togglePaid(ev, name) {
