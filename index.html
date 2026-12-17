@@ -124,7 +124,7 @@
   .settle.ok { color: var(--tint-fg); background: var(--tint); }
   .settle.sum { color: var(--fg2); background: var(--soft); cursor: default; }
   .ppl { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pp { font-size: 12px; font-weight: 500; line-height: 18px; padding: 2px 9px; border-radius: 999px; background: var(--soft); white-space: nowrap; border: 0; }
+  .pp { font-size: 11px; font-weight: 500; line-height: 16px; padding: 2px 8px; border-radius: 999px; background: var(--soft); white-space: nowrap; border: 0; }
   .pp.open { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg3); }
   button.pp { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg2); }
   button.pp.paid { background: var(--tint); color: var(--tint-fg); box-shadow: none; }
@@ -162,7 +162,7 @@
     box-shadow: 0 24px 60px -20px rgba(0,0,0,.35);
   }
   .sh-head { display: flex; align-items: center; gap: 8px; padding: 20px 20px 16px; }
-  .sh-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .sh-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
   .x { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--soft); color: var(--fg2); font-size: 14px; display: grid; place-items: center; }
   .sh-body { padding: 4px 20px 24px; overflow-y: auto; display: grid; gap: 28px; }
   .sh-foot { display: flex; align-items: center; gap: 8px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
@@ -177,7 +177,7 @@
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row.court-row { grid-template-columns: 1fr 96px; }
   input[type="text"], input[type="date"], input[type="time"], textarea {
-    font: inherit; font-size: 15px; color: var(--fg); width: 100%; min-width: 0; min-height: 42px;
+    font: inherit; font-size: 14px; color: var(--fg); width: 100%; min-width: 0; min-height: 42px;
     padding: 9px 12px; border: 0; border-radius: 12px; background: var(--soft);
     -webkit-appearance: none; appearance: none;
   }
@@ -207,7 +207,7 @@
   .switch:checked { background: var(--accent-text); }
   .switch:checked::after { transform: translateX(18px); }
   .err { font-size: 12px; color: var(--sun); }
-  .hint { font-size: 12px; color: var(--fg3); padding-left: 4px; }
+  .hint { font-size: 11px; color: var(--fg3); padding-left: 4px; }
   .opt.paid[aria-pressed="true"] { background: var(--tint); color: var(--tint-fg); }
   .opt.paid[aria-pressed="true"]::before { content: "✓ "; }
 
@@ -226,25 +226,25 @@
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 12px; }
   .vmeta { display: grid; gap: 4px; padding: 0 4px; }
-  .vmeta b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .vmeta span { font-size: 12px; color: var(--fg3); }
+  .vmeta b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .vmeta span { font-size: 11px; color: var(--fg3); }
   .v-lh .cnt { font-size: 12px; font-weight: 500; color: var(--fg2); padding-right: 2px; }
-  .v-ppl .pp { font-size: 13px; line-height: 20px; padding: 5px 10px; }
-  .v-ppl .pp .g { font-size: 11px; }
+  .v-ppl .pp { font-size: 12px; line-height: 18px; padding: 4px 10px; }
+  .v-ppl .pp .g { font-size: 10px; }
   .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .cells .cell { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: grid; gap: 2px; }
   .cells .cell span { display: block; font-size: 12px; font-weight: 500; color: var(--fg2); }
   .cells .cell b { font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .sbox { background: var(--soft); border-radius: 14px; padding: 12px 14px 4px; font-size: 14px; }
+  .sbox { background: var(--soft); border-radius: 14px; padding: 4px 14px; font-size: 13px; }
   .sbox .sum { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .sbox .sum b { font-size: 18px; font-variant-numeric: tabular-nums; }
   .sbox .sum small { font-size: 12px; color: var(--fg2); }
-  .sbox .calc { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--fg2); padding-bottom: 8px; border-bottom: 1px dashed #D9DCE1; }
+  .sbox .calc { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--fg2); padding: 8px 0; border-bottom: 1px dashed #D9DCE1; }
   .sbox .calc small { flex: none; font-size: 12px; }
   .sbox .prow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .sbox .prow:last-child { border-bottom: 0; }
   .sbox .prow .nm { font-weight: 500; margin-right: auto; }
-  .sbox .prow .amt { font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+  .sbox .prow .amt { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
   .sbox .prow button { border: 0; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--bg, #fff); color: var(--fg2); }
   .sbox .prow button[aria-pressed="true"] { background: var(--tint); color: var(--tint-fg); }
   .sbox .prow button[aria-pressed="true"]::before { content: "✓ "; }
@@ -257,11 +257,11 @@
   .kk svg { width: 12px; height: 12px; }
   .opt.plus { padding: 0; width: 36px; min-width: 36px; font-size: 17px; line-height: 1; }
   .v-lh .lnk svg { color: #3A1D1D; background: #FEE500; border-radius: 50%; padding: 2px; width: 18px; height: 18px; }
-  .v-memo { font-size: 14px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 12px; background: var(--soft); }
+  .v-memo { font-size: 13px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 12px; background: var(--soft); }
   .mypay { border: 0; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 500; }
   .mypay.no { background: transparent; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; }
   .mypay.ok { background: var(--tint); color: var(--tint-fg); }
-  .pp .g { font-size: 11px; font-weight: 500; margin-left: 4px; }
+  .pp .g { font-size: 10px; font-weight: 500; margin-left: 4px; }
   .pp .g.f, .pp.open.f { color: #D2697A; }
   .pp .g.m, .pp.open.m { color: #5B7FBF; }
   .pp.open.f { box-shadow: inset 0 0 0 1px #F3C9D0; }
@@ -270,7 +270,7 @@
   .badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #E89A3C; color: #fff; font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; }
   .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .tot { border-radius: 16px; padding: 14px 16px; display: grid; gap: 4px; }
-  .tot span { font-size: 12px; font-weight: 500; color: var(--fg2); }
+  .tot span { font-size: 11px; color: var(--fg2); }
   .tot b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .tot.get { background: var(--tint); } .tot.get b { color: var(--tint-fg); }
   .tot.give { background: #FDF1E3; } .tot.give b { color: #B4661A; }
@@ -279,10 +279,10 @@
   .pay-ih { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .pay-ih b { font-size: 14px; font-weight: 700; }
   .pay-ih span { font-size: 12px; color: var(--fg2); white-space: nowrap; }
-  .pay-ih .when { margin-left: auto; font-size: 12px; color: var(--fg3); }
-  .pay-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .pay-ih .when { margin-left: auto; font-size: 11px; color: var(--fg3); }
+  .pay-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
   .pay-row .nm { margin-right: auto; }
-  .pay-row .amt { font-size: 13px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+  .pay-row .amt { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
   .pay-btn { border: 0; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--accent); color: var(--on); white-space: nowrap; }
   .short { font-size: 11px; font-weight: 500; line-height: 16px; padding: 1px 6px; border-radius: 999px; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
   .person.open { background: transparent; color: var(--fg3); box-shadow: inset 0 0 0 1px var(--line); padding: 4px 12px; font-weight: 400; }
