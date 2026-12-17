@@ -176,6 +176,10 @@
   .fld > label:not(.switch-row), .lbl { font-size: 12px; font-weight: 500; color: var(--fg2); padding-left: 4px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row.court-row { grid-template-columns: 1fr 96px; }
+  .row.dt-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 6px; }
+  .dt-row input { padding-left: 10px; padding-right: 8px; }
+  .tspan { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .tspan > span { color: var(--fg3); font-size: 13px; }
   input[type="text"], input[type="date"], input[type="time"], textarea {
     font: inherit; font-size: 15px; color: var(--fg); width: 100%; min-width: 0; min-height: 42px;
     padding: 9px 12px; border: 0; border-radius: 12px; background: var(--soft);
@@ -353,10 +357,9 @@
         <div class="fld"><label for="f-place">테니스장</label><input id="f-place" type="text" placeholder="올림픽공원" maxlength="40" autocomplete="off"></div>
         <div class="fld"><label for="f-court">코트 번호</label><input id="f-court" type="text" placeholder="3번" maxlength="12" autocomplete="off"></div>
       </div>
-      <div class="fld"><label for="f-date">날짜</label><input id="f-date" type="date"></div>
-      <div class="row">
-        <div class="fld"><label for="f-start">시작</label><input id="f-start" type="time" value="20:00"></div>
-        <div class="fld"><label for="f-end">종료</label><input id="f-end" type="time" value="22:00"></div>
+      <div class="row dt-row">
+        <div class="fld"><label for="f-date">날짜</label><input id="f-date" type="date"></div>
+        <div class="fld"><label for="f-start">시간</label><div class="tspan"><input id="f-start" type="time" value="20:00"><span aria-hidden="true">~</span><input id="f-end" type="time" value="22:00" aria-label="종료 시간"></div></div>
       </div>
       <div class="fld">
         <span class="lbl">유형</span>
