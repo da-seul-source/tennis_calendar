@@ -225,6 +225,12 @@
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 12px; }
+  .vmeta { display: grid; gap: 4px; padding: 0 4px; }
+  .vmeta b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .vmeta span { font-size: 12px; color: var(--fg3); }
+  .v-lh .cnt { font-size: 12px; font-weight: 500; color: var(--fg2); padding-right: 2px; }
+  .v-ppl .pp { font-size: 13px; line-height: 20px; padding: 5px 10px; }
+  .v-ppl .pp .g { font-size: 11px; }
   .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .cells .cell { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: grid; gap: 2px; }
   .cells .cell span { display: block; font-size: 12px; font-weight: 500; color: var(--fg2); }
@@ -872,12 +878,12 @@ function renderDetail() {
 
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
-  const cell = (k, v) => '<div class="cell"><span>' + k + '</span><b>' + v + '</b></div>';
   const hm = t => { if (!t) return "?"; const [h, m] = t.split(":").map(Number); return h + (m ? ":" + String(m).padStart(2, "0") : ""); };
-  const kv = cell("일시", dateShort(ev.date) + " " + (ev.start ? hm(ev.start) + "–" + hm(ev.end) + "시" : "시간 미정")) +
-    cell("인원", cap ? "여 " + ev.capF + ", 남 " + ev.capM : "제한 없음") +
-    cell(club ? "주최" : "예약자", club ? who(ev.host) : ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) +
-    (club ? '' : cell("캔볼", ev.balls.length ? ev.balls.map(who).join(", ") : who("")));
+  const when = dateShort(ev.date) + " " + (ev.start ? hm(ev.start) + "–" + hm(ev.end) + "시" : "시간 미정");
+  const sub = club ? "주최 " + who(ev.host)
+    : "예약 " + (ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) + " · 캔볼 " + (ev.balls.length ? ev.balls.map(who).join(", ") : who(""));
+  const kv = '<div class="vmeta"><b>' + when + '</b><span>' + sub + '</span></div>';
+  const headCount = cap ? "여 " + ev.capF + " · 남 " + ev.capM : ev.names.length + "명";
 
   // 참석자 + 빈자리
   const left = cap ? Math.max(0, cap - ev.names.length) : 0;
@@ -916,8 +922,8 @@ function renderDetail() {
   }
 
   el("v-body").innerHTML =
-    '<div class="cells">' + kv + '</div>' +
-    '<div class="v-sec"><span class="lbl">참석자</span>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
+    kv +
+    '<div class="v-sec v-ppl"><div class="v-lh"><span class="lbl">참석자</span><span class="cnt">' + headCount + '</span></div>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
     '<div class="v-sec"><div class="v-lh"><span class="lbl">정산</span>' +
       (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-1 3.6c-.1.3.3.6.6.4l4.3-2.9c.3 0 .6.1.9.1 5 0 9-3.1 9-7s-4-7.1-9-7.1z\"/></svg>정산 요청</button>' : '') + '</div>' + settle + '</div>' +
     (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
