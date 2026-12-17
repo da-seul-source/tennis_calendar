@@ -152,6 +152,10 @@
   /* ── 등록·수정 시트 ── */
   dialog { padding: 0; border: 0; background: transparent; width: min(520px, calc(100vw - 20px)); max-width: none; max-height: none; overflow: visible; color: var(--fg); }
   dialog::backdrop { background: rgba(31, 35, 41, .35); }
+  /* 팝업이 떠 있는 동안 뒤 화면이 스크롤되지 않게 한다.
+     뒤가 스크롤되면 사파리 주소창이 접혔다 펴지면서 화면 높이가 바뀌고, 팝업이 커졌다 작아졌다 한다 */
+  html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; overscroll-behavior: none; }
+  .sh-body { overscroll-behavior: contain; }
   .sheet {
     display: flex; flex-direction: column; background: #fff; border-radius: 20px; overflow: hidden;
     max-height: calc(100vh - 24px); max-height: calc(var(--app-h, 100dvh) - 24px);
@@ -221,6 +225,15 @@
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
+  .v-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .v-lh .lnk { border: 0; background: none; padding: 4px 2px; font-size: 12px; font-weight: 500; color: var(--accent-text); display: inline-flex; align-items: center; gap: 4px; }
+  .v-lh .lnk svg { width: 14px; height: 14px; }
+  .btn.ic { display: inline-flex; align-items: center; gap: 5px; }
+  .btn.ic > svg { width: 13px; height: 13px; }
+  .kk { width: 18px; height: 18px; border-radius: 50%; background: #FEE500; color: #3A1D1D; display: grid; place-items: center; }
+  .kk svg { width: 12px; height: 12px; }
+  .opt.plus { padding: 0; width: 36px; min-width: 36px; font-size: 17px; line-height: 1; }
+  .v-lh .lnk svg { color: #3A1D1D; background: #FEE500; border-radius: 50%; padding: 2px; width: 18px; height: 18px; }
   .v-memo { font-size: 13px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 12px; background: var(--soft); }
   .mypay { border: 0; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 500; }
   .mypay.no { background: transparent; color: var(--sun); box-shadow: inset 0 0 0 1px currentColor; }
@@ -312,9 +325,9 @@
     </div>
     <div class="sh-body" id="v-body"></div>
     <div class="sh-foot">
-      <a class="btn" id="v-bracket" href="#" target="_blank" rel="noopener">대진 짜기·보기</a>
+      <a class="btn" id="v-bracket" href="#" target="_blank" rel="noopener">대진표</a>
+      <button type="button" class="btn" id="v-share">공유하기</button>
       <span class="sp"></span>
-      <button type="button" class="btn" data-vclose>닫기</button>
       <button type="button" class="btn primary" id="v-edit">수정</button>
     </div>
   </div>
@@ -355,7 +368,6 @@
           <div class="capbox"><span>여자</span><div class="stepper"><button type="button" data-cap="F-1" aria-label="여자 줄이기">−</button><output id="f-capf">0</output><button type="button" data-cap="F1" aria-label="여자 늘리기">+</button></div></div>
           <div class="capbox"><span>남자</span><div class="stepper"><button type="button" data-cap="M-1" aria-label="남자 줄이기">−</button><output id="f-capm">0</output><button type="button" data-cap="M1" aria-label="남자 늘리기">+</button></div></div>
         </div>
-        <small class="hint">둘 다 0이면 제한 없음. 남는 자리는 카드에 빈자리로 보여요.</small>
       </div>
       <div class="fld">
         <span class="lbl">참석자</span>
@@ -368,14 +380,14 @@
           <button type="button" class="btn" id="f-add">추가</button>
         </div>
         <div class="people" id="f-people"></div>
-        <small class="hint" id="f-people-hint">여/남을 누르면 바뀌어요.</small>
+        <small class="hint" id="f-people-hint" hidden>여/남을 누르면 바뀌어요.</small>
       </div>
 
       <div class="fld">
         <span class="lbl" id="f-host-lbl">예약자</span>
         <div class="chips" id="f-host"></div>
         <input id="f-host-text" type="text" placeholder="클럽이나 주최한 사람 이름" maxlength="30" autocomplete="off" hidden>
-        <small class="hint" id="f-host-hint">나를 고르면 내 코트예요. 참석자별로 정산 받았는지 체크해요.</small>
+        <small class="hint" id="f-host-hint" hidden>나를 고르면 내 코트예요. 참석자별로 정산 받았는지 체크해요.</small>
       </div>
       <div class="fld" id="f-owner-fld">
         <span class="lbl">캔볼 가져오는 사람</span>
@@ -385,8 +397,8 @@
       <div class="fld" id="f-due-box" hidden><label for="f-due">내가 낼 돈 (원)</label><input id="f-due" type="text" inputmode="numeric" placeholder="6000" maxlength="9" autocomplete="off"></div>
       <div class="fld" id="f-entry-box" hidden><label for="f-entry">참가비 (1인, 원)</label><input id="f-entry" type="text" inputmode="numeric" placeholder="30000" maxlength="9" autocomplete="off"></div>
       <div class="row" id="f-split-box">
-        <div class="fld"><label for="f-fee">코트비 (원)</label><input id="f-fee" type="text" inputmode="numeric" placeholder="20000" maxlength="9" autocomplete="off"></div>
-        <div class="fld"><label for="f-bprice">캔볼 값 (원)</label><input id="f-bprice" type="text" inputmode="numeric" placeholder="3500" maxlength="7" autocomplete="off"></div>
+        <div class="fld"><label for="f-fee" id="f-fee-lbl">코트비 (원)</label><input id="f-fee" type="text" inputmode="numeric" placeholder="20000" maxlength="9" autocomplete="off"></div>
+        <div class="fld"><label for="f-bprice" id="f-bprice-lbl">캔볼 값 (원)</label><input id="f-bprice" type="text" inputmode="numeric" placeholder="3500" maxlength="7" autocomplete="off"></div>
       </div>
 
       <div class="fld" id="f-settle">
@@ -405,7 +417,6 @@
     <div class="sh-foot">
       <button type="button" class="btn danger" id="f-del" hidden>삭제</button>
       <span class="sp"></span>
-      <button type="button" class="btn" data-close>취소</button>
       <button type="submit" class="btn primary" id="f-submit">등록</button>
     </div>
   </form>
@@ -433,6 +444,8 @@ const firebaseConfig = {
 /* 캘린더 주인. 새 일정에 참석자로 먼저 들어가고, 내 코트 정산 대상에서 빠진다 */
 const ME = "정다슬";
 const ME_GENDER = "F";
+/* 카톡 정산 요청 아래에 붙는 계좌. 비워 두면 계좌 줄이 빠진다 */
+const BANK = "";
 
 const app = initializeApp(firebaseConfig);
 let db;
@@ -502,13 +515,20 @@ function ordered(list) { return list.slice().sort((a, b) => (a.at || 0) - (b.at 
 
 /* 정산: (코트비 + 캔볼 값) ÷ 확정 인원, 10원 단위 올림.
    캔볼 가져온 사람은 이미 낸 캔볼 값을 빼고 내며, 음수면 돌려받는다. */
-function settleOf(courtFee, ballPrice, ballOwner, names, entryFee) {
+/* hosts: 예약자들 (코트 1면씩, 1면 값은 같다), balls: 캔볼 가져오는 사람들 (1캔 값은 같다) */
+function settleOf(courtFee, ballPrice, balls, names, entryFee, hosts) {
   if (entryFee) return { total: entryFee * names.length, n: names.length, per: entryFee, due: () => entryFee, entry: true };
-  const total = courtFee + ballPrice, n = names.length;
+  balls = balls || []; hosts = hosts || [];
+  const courts = Math.max(1, hosts.length), nb = ballPrice ? balls.length : 0;
+  const total = courtFee * courts + ballPrice * nb, n = names.length;
   const per = n ? Math.ceil(total / n / 10) * 10 : 0;
-  const due = name => per - (ballPrice && name === ballOwner ? ballPrice : 0);
-  return { total, n, per, due };
+  const due = name => per - (ballPrice && balls.indexOf(name) >= 0 ? ballPrice : 0);
+  // 예약자가 받아야 할 돈 = 코트비 + (캔볼도 챙겼으면 캔볼 값) - 자기 몫
+  const net = name => courtFee + (ballPrice && balls.indexOf(name) >= 0 ? ballPrice : 0) - per;
+  return { total, n, per, due, net, courts, nb };
 }
+function subj(n) { return n === ME ? "나는" : esc(n) + "은(는)"; }
+function listStr(arr) { return arr.map(n => n === ME ? "나" : n).join("·"); }
 
 /* Firestore 문서 → 화면용 객체 */
 function normalize(id, d) {
@@ -518,22 +538,29 @@ function normalize(id, d) {
     .filter(p => p && str(p.name))
     .map(p => ({ id: p.id || uid(), name: str(p.name), gender: p.gender === "F" || p.gender === "M" ? p.gender : "", at: Number(p.at) || 0 }));
   const capF = num(d.capF), capM = num(d.capM);
-  const ball = typeof d.ball === "boolean" ? d.ball : str(d.ballOwner) === ME;
+  const club = d.kind === "club" || d.feeMode === "entry";
+  // 예약자·캔볼: 예전 데이터는 한 명(host, ballOwner), 지금은 여러 명(hosts, ballOwners)
+  const legacyMine = typeof d.mine === "boolean" ? d.mine : str(d.host) === ME;
+  const hosts = club ? [] : Array.isArray(d.hosts) ? d.hosts.map(str).filter(Boolean)
+    : str(d.host) ? [legacyMine ? ME : str(d.host)] : legacyMine ? [ME] : [];
+  const balls = club ? [] : Array.isArray(d.ballOwners) ? d.ballOwners.map(str).filter(Boolean)
+    : d.ball === true ? [ME] : str(d.ballOwner) ? [str(d.ballOwner)] : [];
   const ev = {
     id: id,
     date: str(d.date), start: str(d.start), end: str(d.end),
     place: str(d.place), court: str(d.court), type: str(d.gameType),
     capF: capF, capM: capM, memo: str(d.memo),
     courtFee: num(d.courtFee), ballPrice: num(d.ballPrice),
-    kind: d.kind === "club" || d.feeMode === "entry" ? "club" : "court",
+    kind: club ? "club" : "court",
     clubTag: str(d.clubTag) || (str(d.gameType) === "교류전" ? "교류전" : ""),
     entryFee: num(d.entryFee),
     myDue: num(d.myDue),   // 남 코트: 내가 낼 돈 (계산 없이 직접 적는다)
-    ball: ball, ballOwner: ball ? ME : str(d.ballOwner),
-    host: str(d.host),
+    hosts: hosts, balls: balls,
+    ball: balls.indexOf(ME) >= 0,
+    host: club ? str(d.host) : listStr(hosts.filter(n => n !== ME)),   // 화면 표시용: 나를 뺀 예약자들
     participants: parts,
     ins: ordered(parts),
-    mine: typeof d.mine === "boolean" ? d.mine : str(d.host) === ME,
+    mine: !club && (Array.isArray(d.hosts) ? hosts.indexOf(ME) >= 0 : legacyMine),
     paid: Array.isArray(d.paid) ? d.paid.map(str) : [],
     myPaid: !!d.myPaid,
     createdAt: Number(d.createdAt) || 0
@@ -541,6 +568,8 @@ function normalize(id, d) {
   ev.names = ev.ins.map(p => p.name);
   return ev;
 }
+/* 내 코트에서 정산 받을 사람: 나와 다른 예약자를 뺀 참석자 */
+function payers(ev) { return sortFM(ev.ins).map(p => p.name).filter(n => n !== ME && ev.hosts.indexOf(n) < 0); }
 /* 참석자: 여자 → 남자 순, 같은 성별 안에서는 신청 순 */
 function sortFM(list) { const o = g => g === "F" ? 0 : g === "M" ? 1 : 2; return list.slice().sort((a, b) => o(a.gender) - o(b.gender)); }
 function gTag(g) { return g === "F" ? '<span class="g f">여</span>' : g === "M" ? '<span class="g m">남</span>' : ''; }
@@ -580,7 +609,7 @@ onSnapshot(EVENTS, { includeMetadataChanges: true }, snap => {
 /* ---------- 그리기 ---------- */
 function card(ev) {
   const past = ev.date < todayKey();
-  const others = ev.names.filter(n => n !== ME);
+  const others = payers(ev);
   let settle = "", ppl = "";
   if (ev.mine) {
     // 내 코트: 참석자 칩을 눌러 정산 받음 표시
@@ -594,7 +623,7 @@ function card(ev) {
     }
     ppl = sortFM(ev.ins).map(p => {
       const n = p.name;
-      if (n === ME) return '<span class="pp">' + esc(n) + gTag(p.gender) + '</span>';
+      if (others.indexOf(n) < 0) return '<span class="pp">' + esc(n) + gTag(p.gender) + '</span>';
       const ok = ev.paid.indexOf(n) >= 0;
       return '<button type="button" class="pp' + (ok ? " paid" : "") + '" data-pay="' + esc(n) + '" aria-pressed="' + ok + '" aria-label="' + esc(n) + ' 정산 ' + (ok ? "받음" : "안 받음") + '">' + esc(n) + gTag(p.gender) + '</button>';
     }).join("");
@@ -609,7 +638,7 @@ function card(ev) {
 
   // 금액: 내 코트면 1인 금액, 남 코트면 내가 낼 몫 (캔볼 가져가면 그만큼 빼고)
   let money = "";
-  const s = settleOf(ev.courtFee, ev.ballPrice, ev.ballOwner, ev.names, ev.kind === "club" ? ev.entryFee : 0);
+  const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, ev.kind === "club" ? ev.entryFee : 0, ev.hosts);
   if (ev.kind !== "club" && !ev.mine && ev.myDue) money = '<span class="money">내 몫 ' + won(ev.myDue) + '</span>';
   else if (ev.kind === "club") { if (ev.entryFee) money = '<span class="money">참가비 ' + won(ev.entryFee) + '</span>'; }
   else if (ev.mine && s.total && !s.n) money = '<span class="money">코트비 ' + won(s.total) + '</span>';
@@ -688,10 +717,15 @@ function payLists() {
   events.forEach(ev => {
     const club = ev.kind === "club";
     if (ev.mine && !club) {
-      const s = settleOf(ev.courtFee, ev.ballPrice, ev.ballOwner, ev.names, 0);
-      const rows = sortFM(ev.ins).map(p => p.name).filter(n => n !== ME && ev.paid.indexOf(n) < 0)
+      const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
+      const rows = payers(ev).filter(n => ev.paid.indexOf(n) < 0)
         .map(n => ({ who: n, amt: s.total ? s.due(n) : 0 }));
-      if (rows.length) gets.push({ ev, rows });
+      let cap = null;
+      if (ev.hosts.length > 1 && s.total) {
+        const got = ev.paid.reduce((a, n) => a + Math.max(0, s.due(n)), 0);
+        cap = Math.max(0, s.net(ME) - got);
+      }
+      if (rows.length && cap !== 0) gets.push({ ev, rows, cap });
     } else if (!ev.mine && !ev.myPaid) {
       gives.push({ ev, amt: club ? ev.entryFee : ev.myDue });
     }
@@ -700,19 +734,20 @@ function payLists() {
 }
 function payHtml() {
   const { gets, gives } = payLists();
-  const getSum = gets.reduce((a, g) => a + g.rows.reduce((b, r) => b + Math.max(0, r.amt), 0), 0);
+  const getSum = gets.reduce((a, g) => { const t = g.rows.reduce((b, r) => b + Math.max(0, r.amt), 0); return a + (g.cap === null ? t : Math.min(t, g.cap)); }, 0);
   const giveSum = gives.reduce((a, g) => a + g.amt, 0);
   const getCnt = gets.reduce((a, g) => a + g.rows.length, 0);
   const head = ev => {
     const lab = rel(ev.date, true);
     return '<div class="pay-ih"><b>' + esc((ev.place || "장소 미정") + (ev.court ? " " + ev.court : "")) + '</b>' +
-      '<span>' + (ev.mine ? "내 코트" : ev.kind === "club" ? esc(ev.clubTag || "행사") : esc(ev.host ? ev.host + " 코트" : "남 코트")) + '</span>' +
+      '<span>' + (ev.mine ? (ev.host ? "나·" + esc(ev.host) + " 코트" : "내 코트") : ev.kind === "club" ? esc(ev.clubTag || "행사") : esc(ev.host ? ev.host + " 코트" : "남 코트")) + '</span>' +
       '<span class="when">' + dateShort(ev.date) + (lab ? " " + lab : "") + '</span></div>';
   };
   let h = '<div class="totals"><div class="tot get"><span>받을 돈</span><b>' + won(getSum) + '</b></div>' +
     '<div class="tot give"><span>보낼 돈</span><b>' + won(giveSum) + '</b></div></div>';
   h += '<section class="group"><div class="pay-sh"><span>받을 돈</span><span>' + getCnt + '건</span></div><div class="list">' +
     (gets.length ? gets.map(g => '<div class="pay-item" data-id="' + esc(g.ev.id) + '">' + head(g.ev) +
+      (g.cap !== null ? '<div class="pay-row"><span class="nm" style="color: var(--fg2)">나한테 올 돈 ' + won(g.cap) + ' 남음 · 나머지는 ' + esc(g.ev.host) + '에게</span></div>' : '') +
       g.rows.map(r => '<div class="pay-row"><span class="nm">' + esc(r.who) + '</span><span class="amt">' +
         (r.amt ? (r.amt < 0 ? "돌려줄 돈 " + won(-r.amt) : won(r.amt)) : "금액 미정") + '</span>' +
         '<button type="button" class="pay-btn" data-pay="' + esc(r.who) + '">받음</button></div>').join("") + '</div>').join("")
@@ -821,8 +856,8 @@ function renderDetail() {
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
   let kv = '<div class="kv"><span>일시</span><b>' + dateTitle(ev.date) + ' ' + esc(ev.start || "--:--") + ' – ' + esc(ev.end || "--:--") + '</b></div>' +
-    '<div class="kv"><span>' + (club ? "주최" : "예약자") + '</span><b>' + who(ev.host) + '</b></div>' +
-    (club ? '' : '<div class="kv"><span>캔볼</span><b>' + who(ev.ballOwner) + '</b></div>') +
+    '<div class="kv"><span>' + (club ? "주최" : "예약자") + '</span><b>' + (club ? who(ev.host) : ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) + '</b></div>' +
+    (club ? '' : '<div class="kv"><span>캔볼</span><b>' + (ev.balls.length ? ev.balls.map(who).join(", ") : who("")) + '</b></div>') +
     '<div class="kv"><span>인원</span><b>' + (cap ? "여 " + ev.capF + ", 남 " + ev.capM : "제한 없음") + '</b></div>';
 
   // 참석자 + 빈자리
@@ -831,20 +866,21 @@ function renderDetail() {
   if (!past && cap) ppl += openSlots(ev);
 
   // 비용·정산: 코트·남 코트·행사 모두 같은 모양 (금액 상자 + 사람별 줄)
-  const s = settleOf(ev.courtFee, ev.ballPrice, ev.ballOwner, ev.names, club ? ev.entryFee : 0);
+  const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, club ? ev.entryFee : 0, ev.hosts);
   const amt = n => n ? won(n) : "–";
   const box = rows => '<div class="ledger">' + rows + '</div>';
   const line = (k, v, total) => '<div class="ln' + (total ? ' total' : '') + '"><span>' + k + '</span><span>' + v + '</span></div>';
   let cost;
   if (club) cost = box('<div class="ln total solo"><span>참가비 (1인)</span><span>' + amt(ev.entryFee) + '</span></div>');
   else if (!ev.mine) cost = box('<div class="ln total solo"><span>내가 낼 돈</span><span>' + amt(ev.myDue) + '</span></div>');
-  else cost = box(line("코트비", amt(ev.courtFee)) +
-    (ev.ballPrice ? line("캔볼", won(ev.ballPrice) + (ev.ballOwner ? ' (' + who(ev.ballOwner) + ')' : '')) : '') +
-    line("1인 (" + s.n + "명)", s.total && s.n ? won(s.per) : "–", true));
+  else cost = box(line("코트비" + (s.courts > 1 ? " (" + s.courts + "면)" : ""), amt(ev.courtFee * s.courts)) +
+    (ev.ballPrice ? line("캔볼" + (s.nb > 1 ? " (" + s.nb + "캔)" : ""), won(ev.ballPrice * Math.max(1, s.nb)) + (ev.balls.length ? ' (' + ev.balls.map(who).join(", ") + ')' : '')) : '') +
+    line("1인 (" + s.n + "명)", s.total && s.n ? won(s.per) : "–", true) +
+    (s.courts > 1 && s.total && s.n ? '<div class="note">내가 받을 돈 ' + won(Math.max(0, s.net(ME))) + ' (내 코트비' + (ev.ball ? "·캔볼" : "") + '에서 내 몫을 뺀 돈)</div>' : ''));
 
   let settle;
   if (ev.mine) {
-    const others = sortFM(ev.ins).map(p => p.name).filter(n => n !== ME);
+    const others = payers(ev);
     settle = others.length
       ? '<div class="payrows">' + others.map(n => {
           const ok = ev.paid.indexOf(n) >= 0, d = s.due(n);
@@ -852,6 +888,7 @@ function renderDetail() {
             '<button type="button" data-vpay="' + esc(n) + '" aria-pressed="' + ok + '">' + (ok ? "받음" : "안 받음") + '</button></div>';
         }).join("") + '</div>'
       : box('<div class="note">정산할 사람이 없어서 정산 완료로 표시돼요.</div>');
+    if (others.length && ev.hosts.length > 1) settle = '<p class="hint" style="margin: 0 0 6px">나한테 보낸 사람만 받음으로 체크해요.</p>' + settle;
   } else {
     // 남 코트·행사: 내가 보낼 돈 한 줄
     const due = club ? ev.entryFee : ev.myDue;
@@ -863,13 +900,48 @@ function renderDetail() {
   el("v-body").innerHTML =
     '<div class="kvs">' + kv + '</div>' +
     '<div class="v-sec"><span class="lbl">참석자</span>' + (ppl ? '<div class="ppl">' + ppl + '</div>' : '<span class="hint">아직 없어요.</span>') + '</div>' +
-    '<div class="v-sec"><span class="lbl">비용</span>' + cost + '</div>' +
-    '<div class="v-sec"><span class="lbl">정산</span>' + settle + '</div>' +
+    '<div class="v-sec"><div class="v-lh"><span class="lbl">정산</span>' +
+      (ev.mine && unpaid(ev).length ? '<button type="button" class="lnk" data-share="pay"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-1 3.6c-.1.3.3.6.6.4l4.3-2.9c.3 0 .6.1.9.1 5 0 9-3.1 9-7s-4-7.1-9-7.1z\"/></svg>정산 요청</button>' : '') + '</div>' + (ev.mine ? cost : '') + settle + '</div>' +
     (ev.memo ? '<div class="v-sec"><span class="lbl">메모</span><div class="v-memo">' + esc(ev.memo) + '</div></div>' : '');
+}
+el("v-share").addEventListener("click", () => { const ev = findEvent(viewId); if (ev) shareOut(shareText(ev, "ev")); });
+/* ---------- 카톡 공유: 공유 창(카카오톡 → 방 고르기), 안 되면 복사 ---------- */
+function unpaid(ev) { return payers(ev).filter(n => ev.paid.indexOf(n) < 0); }
+/* 카톡용 짧은 이름: 세 글자 한글 이름은 성을 뺀다 (정다슬 → 다슬) */
+function nick(n) { return /^[가-힣]{3}$/.test(n) ? n.slice(1) : n; }
+function hourText(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return h + "시" + (m ? " " + m + "분" : ""); }
+function shareText(ev, kind) {
+  const place = (ev.place || "장소 미정") + (ev.court ? " " + ev.court : "");
+  const day = dateShort(ev.date);
+  const L = [];
+  if (kind === "pay") {
+    const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
+    L.push("🎾 " + day.replace("(", " (") + " " + (ev.place || "테니스") + " 정산 요청 🎾");
+    if (s.total && s.n) L.push("- " + won(s.per) + " / 인");
+    if (BANK) L.push("- 계좌 : " + BANK);
+    return L.join("\n");
+  }
+  const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
+  const cap = ev.capF + ev.capM;
+  const open = cap ? Math.max(0, cap - ev.names.length) : 0;
+  const ppl = sortFM(ev.ins).map(p => nick(p.name)).concat(Array(open).fill("미정"));
+  L.push("🎾 " + day.replace("(", " (") + " " + (ev.place || "테니스") + " 일정 공유 🎾", "- 장소 : " + place, "- 일정 : " + day + (time ? " " + time : ""));
+  if (ppl.length) L.push("- 참석자 : 총 " + ppl.length + "명 (" + ppl.join(", ") + ")");
+  return L.join("\n");
+}
+async function shareOut(text) {
+  if (navigator.share) {
+    try { await navigator.share({ text: text }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(text); toast("복사했어요. 카톡에 붙여넣어 보내요."); }
+  catch (e) { toast("공유하지 못했어요.", true); }
 }
 el("v-body").addEventListener("click", e => {
   const ev = findEvent(viewId);
   if (!ev) return;
+  const sh = e.target.closest("[data-share]");
+  if (sh) { shareOut(shareText(ev, sh.dataset.share)); return; }
   const b = e.target.closest("[data-vpay]");
   if (b) { togglePaid(ev, b.dataset.vpay); return; }
   if (e.target.closest("[data-vmypay]")) toggleMyPaid(ev);
@@ -909,7 +981,7 @@ el("dlg-view").addEventListener("close", () => { viewId = null; });
 
 /* ---------- 등록·수정 폼 ---------- */
 let editingId = null;
-let F = null;   // 폼 상태: { type, capF, capM, capAuto, people:[{id,name,gender,at}], g, host, owner, paid:[] }
+let F = null;   // 폼 상태: { type, capF, capM, capAuto, people:[{id,name,gender,at}], g, hosts:[], other, owners:[], paid:[] }
 
 function formIns() { return ordered(F.people).map(p => p.name); }
 
@@ -926,19 +998,30 @@ function renderPeople() {
   el("f-people").innerHTML = ins.map(p => '<span class="person">' + esc(p.name) + g(p) + x(p) + '</span>').join("") +
     '<span class="person open">빈자리</span>'.repeat(open);
 }
-/* 예약자·캔볼 가져오는 사람: 나 + 참석자 중에서 하나 (다시 누르면 해제) */
-function pickChips(boxId, key, value, icon) {
+/* 예약자·캔볼 가져오는 사람: 나 + 참석자 중에서 여러 명 (누를 때마다 켜고 끔) */
+function pickChips(boxId, key, values, extra) {
   const names = [ME].concat(F.people.map(p => p.name).filter(n => n !== ME));
   el(boxId).innerHTML = names.map(n =>
-    '<button type="button" class="opt" data-' + key + '="' + esc(n) + '" aria-pressed="' + (value === n) + '">' +
-    (n === ME && icon ? icon : '') + (n === ME ? "나" : esc(n)) + '</button>').join("");
+    '<button type="button" class="opt" data-' + key + '="' + esc(n) + '" aria-pressed="' + (values.indexOf(n) >= 0) + '">' +
+    (n === ME ? "나" : esc(n)) + '</button>').join("") + (extra || "");
 }
 function renderRoles() {
-  pickChips("f-host", "host", F.host, "");
-  pickChips("f-owner", "owner", F.owner, "");
+  pickChips("f-host", "host", F.hosts, '<button type="button" class="opt plus" data-other aria-pressed="' + F.other + '" aria-label="다른 사람 (양도해준 사람)" title="다른 사람">+</button>');
+  pickChips("f-owner", "owner", F.owners, "");
+  if (F.kind !== "club") el("f-host-text").hidden = !F.other;
+}
+/* 폼에서 지금 고른 예약자들 (다른 사람 칸 포함) */
+function formHosts() {
+  const ins = formIns();
+  const list = F.hosts.filter(n => n === ME || ins.indexOf(n) >= 0);
+  const o = F.other ? str(el("f-host-text").value) : "";
+  if (o && list.indexOf(o) < 0) list.push(o);
+  return list;
 }
 function renderSettle() {
-  const mine = F.kind !== "club" && F.host === ME;
+  const hosts = F.kind === "club" ? [] : formHosts();
+  const mine = F.kind !== "club" && hosts.indexOf(ME) >= 0;
+  const payee = F.kind === "club" ? F.host : listStr(hosts);
   const entry = F.kind === "club";
   const theirs = !entry && !mine;          // 남 코트: 내가 낼 돈만
   const myDue = theirs ? num(el("f-due").value) : 0;
@@ -947,29 +1030,35 @@ function renderSettle() {
   el("f-split-box").hidden = entry || theirs;
   const ef = entry ? num(el("f-entry").value) : 0;
   const fee = entry ? 0 : num(el("f-fee").value), bp = entry ? 0 : num(el("f-bprice").value);
-  const owner = F.owner;
   const ins = formIns();
-  const s = settleOf(fee, bp, owner, ins, ef);
+  const owners = F.owners.filter(n => n === ME || ins.indexOf(n) >= 0);
+  const s = settleOf(fee, bp, owners, ins, ef, hosts);
+  el("f-fee-lbl").textContent = s.courts > 1 ? "코트비 (1면, 원)" : "코트비 (원)";
+  el("f-bprice-lbl").textContent = owners.length > 1 ? "캔볼 값 (1캔, 원)" : "캔볼 값 (원)";
   const showLedger = theirs ? false : entry ? ef > 0 : fee + bp > 0;
   el("f-ledger").hidden = !showLedger;
   let h = entry
     ? '<div class="ln total" style="border-top: 0; margin-top: 0; padding-top: 0"><span>참가비 (1인)</span><span>' + won(ef) + '</span></div>' +
       (s.n > 1 ? '<div class="note">' + s.n + '명 합계 ' + won(s.total) + '</div>' : '')
-    : '<div class="ln"><span>코트비</span><span>' + won(fee) + '</span></div>' +
-    '<div class="ln"><span>캔볼</span><span>' + won(bp) + (bp && owner ? ' (' + esc(owner) + ')' : '') + '</span></div>' +
+    : '<div class="ln"><span>코트비' + (s.courts > 1 ? " (" + s.courts + "면)" : "") + '</span><span>' + won(fee * s.courts) + '</span></div>' +
+    '<div class="ln"><span>캔볼' + (s.nb > 1 ? " (" + s.nb + "캔)" : "") + '</span><span>' + won(bp * s.nb) + (bp && owners.length ? ' (' + esc(listStr(owners)) + ')' : '') + '</span></div>' +
     '<div class="ln total"><span>1인 (' + s.n + '명)</span><span>' + (s.n && s.total ? won(s.per) : "–") + '</span></div>';
-  if (bp && owner && s.n && ins.indexOf(owner) >= 0) {
-    const d = s.due(owner);
-    h += '<div class="note">' + esc(owner) + '은(는) 캔볼 값을 빼고 ' + (d < 0 ? won(-d) + " 돌려받아요." : won(d) + " 내요.") + '</div>';
-  }
-  if (!entry) h += '<div class="note">참석 인원으로 나눠 10원 단위로 올려요.</div>';
+  if (bp && s.n) owners.filter(o => ins.indexOf(o) >= 0 && hosts.indexOf(o) < 0).forEach(o => {
+    const d = s.due(o);
+    h += '<div class="note">' + subj(o) + ' 캔볼 값을 빼고 ' + (d < 0 ? won(-d) + " 돌려받아요." : won(d) + " 내요.") + '</div>';
+  });
+  if (s.n && s.total) hosts.filter(n => n === ME || ins.indexOf(n) >= 0).forEach(n => {
+    if (s.courts < 2 && n === ME) return;
+    const d = s.net(n);
+    h += '<div class="note">' + subj(n) + ' ' + (d >= 0 ? won(d) + " 받아요." : won(-d) + " 내요.") + ' (코트비' + (owners.indexOf(n) >= 0 && bp ? "·캔볼" : "") + '에서 자기 몫을 뺀 돈)</div>';
+  });
   el("f-ledger").innerHTML = h;
 
   // 내 코트: 사람별 받을 돈 + 받음 체크 / 남 코트: 내 정산 완료 스위치
   el("f-mypaid-row").hidden = mine;
   el("f-payrows").hidden = !mine;
   if (mine) {
-    const others = ins.filter(n => n !== ME);
+    const others = ins.filter(n => n !== ME && hosts.indexOf(n) < 0);
     el("f-payrows").innerHTML = others.map(n => {
       const ok = F.paid.indexOf(n) >= 0, d = s.due(n);
       return '<div class="payrow"><span class="nm">' + esc(n) + '</span><span class="amt">' + (s.total ? (d < 0 ? "돌려줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
@@ -978,10 +1067,10 @@ function renderSettle() {
     el("f-payrows").hidden = !others.length;
   } else {
     const d = ins.indexOf(ME) >= 0 && s.total ? s.due(ME) : null;
-    el("f-mypaid-row").hidden = !F.host && !showLedger;
-    if (entry) el("f-mypaid-sub").textContent = (F.host ? F.host + "에게 " : "") + "참가비" + (ef ? " " + won(ef) + "을" : "를") + " 냈으면 켜요.";
-    else if (theirs) el("f-mypaid-sub").textContent = (F.host ? F.host + "에게 " : "예약자에게 ") + (myDue ? won(myDue) + "을" : "내 몫을") + " 보냈으면 켜요.";
-    else el("f-mypaid-sub").textContent = (F.host ? F.host + "에게 " : "예약자에게 ") +
+    el("f-mypaid-row").hidden = !payee && !showLedger;
+    if (entry) el("f-mypaid-sub").textContent = (payee ? payee + "에게 " : "") + "참가비" + (ef ? " " + won(ef) + "을" : "를") + " 냈으면 켜요.";
+    else if (theirs) el("f-mypaid-sub").textContent = (payee ? payee + "에게 " : "예약자에게 ") + (myDue ? won(myDue) + "을" : "내 몫을") + " 보냈으면 켜요.";
+    else el("f-mypaid-sub").textContent = (payee ? payee + "에게 " : "예약자에게 ") +
       (d === null ? "내 몫을 보냈으면 켜요." : d < 0 ? won(-d) + " 받을 차례예요. 받았으면 켜요." : "내 몫 " + won(d) + "을 보냈으면 켜요.");
   }
   // 보여 줄 게 없으면 정산 칸째로 숨긴다
@@ -994,8 +1083,9 @@ function renderKind() {
   el("f-tags").innerHTML = CLUB_TAGS.map(t => '<button type="button" class="opt" data-tag="' + t + '" aria-pressed="' + (F.clubTag === t) + '">' + t + '</button>').join("");
   el("f-host-lbl").textContent = club ? "주최" : "예약자";
   el("f-host").hidden = club;
-  el("f-host-text").hidden = !club;
-  el("f-host-hint").textContent = club ? "참가비를 보낼 곳이에요." : "나를 고르면 내 코트예요. 참석자별로 정산 받았는지 체크해요.";
+  el("f-host-text").hidden = club ? false : !F.other;
+  el("f-host-text").placeholder = club ? "클럽이나 주최한 사람 이름" : "양도해준 사람 이름";
+  el("f-host-hint").textContent = club ? "참가비를 보낼 곳이에요." : "여러 명 고를 수 있어요. 양도받은 코트는 '다른 사람'에 양도해준 사람을 적어요.";
   el("f-owner-fld").hidden = club;
 }
 function renderForm() { renderKind(); renderTypes(); renderCaps(); renderPeople(); renderRoles(); renderSettle(); renderGseg(); }
@@ -1045,13 +1135,16 @@ function openForm(dateKey, ev) {
   el("f-due").value = ev && ev.myDue ? ev.myDue : "";
   el("f-mypaid").checked = ev ? ev.myPaid : false;
   el("f-person").value = "";
-  el("f-host-text").value = ev && ev.kind === "club" ? ev.host : "";
+  const otherHost = ev && ev.kind !== "club" ? ev.hosts.find(n => n !== ME && ev.names.indexOf(n) < 0) || "" : "";
+  el("f-host-text").value = ev && ev.kind === "club" ? ev.host : otherHost;
   F = {
     type: ev ? ev.type : "",
     capF: ev ? ev.capF : 0, capM: ev ? ev.capM : 0, capAuto: !ev,
     people: ev ? ev.participants.map(p => Object.assign({}, p)) : [{ id: uid(), name: ME, gender: ME_GENDER, at: Date.now() }],
-    host: ev ? (ev.mine ? ME : ev.host) : ME,
-    owner: ev ? ev.ballOwner : ME,
+    host: ev && ev.kind === "club" ? ev.host : "",
+    hosts: ev ? ev.hosts.filter(n => n !== otherHost) : [ME],
+    other: !!otherHost,
+    owners: ev ? ev.balls.slice() : [ME],
     paid: ev ? ev.paid.slice() : [],
     kind: ev ? ev.kind : "court",
     clubTag: ev ? ev.clubTag : ""
@@ -1104,23 +1197,30 @@ function onPeopleClick(e) {
   F.people = F.people.filter(p => p.id !== b.dataset.rm);
   if (gone) {
     F.paid = F.paid.filter(n => n !== gone.name);
-    if (F.host === gone.name) F.host = "";
-    if (F.owner === gone.name) F.owner = "";
+    F.hosts = F.hosts.filter(n => n !== gone.name);
+    F.owners = F.owners.filter(n => n !== gone.name);
   }
   F.g = nextGender();
   renderPeople(); renderRoles(); renderSettle(); renderGseg();
 }
 el("f-people").addEventListener("click", onPeopleClick);
+function toggleIn(arr, v) { const k = arr.indexOf(v); if (k >= 0) arr.splice(k, 1); else arr.push(v); }
 el("f-host").addEventListener("click", e => {
+  if (e.target.closest("[data-other]")) {
+    F.other = !F.other;
+    renderRoles(); renderSettle();
+    if (F.other) el("f-host-text").focus();
+    return;
+  }
   const b = e.target.closest("[data-host]");
   if (!b) return;
-  F.host = F.host === b.dataset.host ? "" : b.dataset.host;
+  toggleIn(F.hosts, b.dataset.host);
   renderRoles(); renderSettle();
 });
 el("f-owner").addEventListener("click", e => {
   const b = e.target.closest("[data-owner]");
   if (!b) return;
-  F.owner = F.owner === b.dataset.owner ? "" : b.dataset.owner;
+  toggleIn(F.owners, b.dataset.owner);
   renderRoles(); renderSettle();
 });
 el("f-payrows").addEventListener("click", e => {
@@ -1131,14 +1231,14 @@ el("f-payrows").addEventListener("click", e => {
   renderSettle();
 });
 ["f-fee", "f-bprice", "f-entry", "f-due"].forEach(id => el(id).addEventListener("input", renderSettle));
-el("f-host-text").addEventListener("input", () => { F.host = str(el("f-host-text").value); renderSettle(); });
+el("f-host-text").addEventListener("input", () => { if (F.kind === "club") F.host = str(el("f-host-text").value); renderSettle(); });
 el("f-kind").addEventListener("click", e => {
   const b = e.target.closest("[data-kind]");
   if (!b || F.kind === b.dataset.kind) return;
   F.kind = b.dataset.kind;
   // 클럽은 남이 연 자리: 주최·캔볼에서 '나'를 뺀다. 코트로 돌아오면 다시 나로
-  if (F.kind === "club") { if (F.host === ME) F.host = ""; F.owner = ""; el("f-host-text").value = F.host; }
-  else { F.host = ME; if (!F.owner) F.owner = ME; }
+  if (F.kind === "club") { F.hosts = []; F.owners = []; F.other = false; el("f-host-text").value = F.host; }
+  else { F.hosts = [ME]; F.other = false; el("f-host-text").value = ""; if (!F.owners.length) F.owners = [ME]; }
   renderKind(); renderRoles(); renderSettle();
 });
 el("f-tags").addEventListener("click", e => {
@@ -1177,8 +1277,10 @@ el("form").addEventListener("submit", e => {
 
   const club = F.kind === "club";
   if (club) F.host = str(el("f-host-text").value);
-  const mine = !club && F.host === ME, ball = !club && F.owner === ME;
   const names = F.people.map(p => p.name);
+  const hosts = club ? [] : formHosts();
+  const balls = club ? [] : F.owners.filter(n => n === ME || names.indexOf(n) >= 0);
+  const mine = !club && hosts.indexOf(ME) >= 0, ball = balls.indexOf(ME) >= 0;
   const payload = {
     date: date, start: el("f-start").value || "", end: el("f-end").value || "",
     place: place, court: str(el("f-court").value), gameType: F.type,
@@ -1187,8 +1289,8 @@ el("form").addEventListener("submit", e => {
     courtFee: club || !mine ? 0 : num(el("f-fee").value), ballPrice: club || !mine ? 0 : num(el("f-bprice").value),
     myDue: !club && !mine ? num(el("f-due").value) : 0,
     kind: F.kind, clubTag: club ? F.clubTag : "", feeMode: club ? "entry" : "split", entryFee: club ? num(el("f-entry").value) : 0,
-    mine: mine, host: club ? F.host : mine ? ME : (names.indexOf(F.host) >= 0 ? F.host : ""),
-    ball: ball, ballOwner: club ? "" : ball ? ME : (names.indexOf(F.owner) >= 0 ? F.owner : ""),
+    mine: mine, hosts: hosts, host: club ? F.host : hosts.join("·"),
+    ball: ball, ballOwners: balls, ballOwner: balls[0] || "",
     participants: F.people.map(p => ({ id: p.id, name: p.name, gender: p.gender || "", at: p.at || Date.now() })),
     paid: F.paid.filter(n => names.indexOf(n) >= 0),
     myPaid: el("f-mypaid").checked
