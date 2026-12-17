@@ -916,9 +916,9 @@ function shareText(ev, kind) {
   const L = [];
   if (kind === "pay") {
     const s = settleOf(ev.courtFee, ev.ballPrice, ev.balls, ev.names, 0, ev.hosts);
-    L.push("🎾 " + day.replace("(", " (") + " " + (ev.place || "테니스") + " 정산 요청 🎾");
-    if (s.total && s.n) L.push("- " + won(s.per) + " / 인");
-    if (BANK) L.push("- 계좌 : " + BANK);
+    L.push("🎾" + day + " " + (ev.place || "테니스") + " 정산🎾", "", day.replace("(", " (") + " 정산입니다!", "");
+    if (s.total && s.n) L.push("- 금액 : " + won(s.per));
+    L.push("- 정산 방식 : " + (BANK));
     return L.join("\n");
   }
   const time = ev.start ? hourText(ev.start) + (ev.end ? "~" + hourText(ev.end) : "") : "";
