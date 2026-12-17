@@ -226,6 +226,11 @@
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
   .vmeta { display: grid; gap: 4px; padding: 0 4px; }
+  .ibox { background: var(--soft); border-radius: 14px; padding: 4px 14px; font-size: 11px; }
+  .ibox .irow { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .ibox .irow:last-child { border-bottom: 0; }
+  .ibox .irow span { color: var(--fg2); flex: none; }
+  .ibox .irow b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
   .cells .wide { grid-column: 1 / -1; }
   .vbox { background: var(--soft); border-radius: 12px; padding: 12px; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -881,11 +886,12 @@ function renderDetail() {
   const who = n => n === ME ? "나" : esc(n || "") || '<span style="color: var(--fg3)">미정</span>';
   const cap = ev.capF + ev.capM;
   const when = dateShort(ev.date) + " " + (ev.start ? esc(ev.start) + " – " + esc(ev.end || "--:--") : "시간 미정");
-  const cell = (k, v, cls) => '<div class="v-sec' + (cls ? ' ' + cls : '') + '"><span class="lbl">' + k + '</span><div class="vbox">' + v + '</div></div>';
-  const kv = '<div class="cells">' + cell("일시", when, "wide") +
-    (club ? cell("주최", who(ev.host), "wide sub")
-      : cell("예약자", ev.hosts.length ? ev.hosts.map(who).join(", ") : who(""), "sub") +
-        cell("캔볼", ev.balls.length ? ev.balls.map(who).join(", ") : who(""), "sub")) + '</div>';
+  const irow = (k, v) => '<div class="irow"><span>' + k + '</span><b>' + v + '</b></div>';
+  const kv = '<div class="v-sec"><span class="lbl">' + (club ? "행사 정보" : "코트 정보") + '</span><div class="ibox">' +
+    irow("일시", when) +
+    (club ? irow("주최", who(ev.host))
+      : irow("예약자", ev.hosts.length ? ev.hosts.map(who).join(", ") : who("")) +
+        irow("캔볼", ev.balls.length ? ev.balls.map(who).join(", ") : who(""))) + '</div></div>';
   const headCount = cap ? "여 " + ev.capF + " · 남 " + ev.capM : ev.names.length + "명";
 
   // 참석자 + 빈자리
