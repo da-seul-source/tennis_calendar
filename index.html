@@ -237,8 +237,8 @@
   .sbox .sum { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .sbox .sum b { font-size: 18px; font-variant-numeric: tabular-nums; }
   .sbox .sum small { font-size: 12px; color: var(--fg2); }
-  .sbox .calc { font-size: 12px; color: var(--fg2); margin-top: 2px; padding-bottom: 8px; border-bottom: 1px dashed #D9DCE1; }
-  .sbox .calc:first-child { margin-top: 0; }
+  .sbox .calc { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--fg2); padding-bottom: 8px; border-bottom: 1px dashed #D9DCE1; }
+  .sbox .calc small { flex: none; font-size: 12px; }
   .sbox .prow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .sbox .prow:last-child { border-bottom: 0; }
   .sbox .prow .nm { font-weight: 500; margin-right: auto; }
@@ -899,10 +899,10 @@ function renderDetail() {
       ? "코트 " + n0(ev.courtFee) + (s.courts > 1 ? "×" + s.courts : "") +
         (s.nb ? " + 캔볼 " + n0(ev.ballPrice) + (s.nb > 1 ? "×" + s.nb : "") + " (" + ev.balls.map(n => n === ME ? "나" : esc(n)).join(", ") + ")" : "") +
         " ÷ " + s.n + "명"
-      : "코트비를 넣으면 1인 금액이 나와요.";
+      : "코트비를 넣으면 사람별 금액이 나와요.";
     settle = '<div class="sbox">' +
-      '<div class="sum"><b>' + (s.total && s.n ? "1인 " + won(s.per) : "1인 –") + '</b>' + (others.length ? '<small>받음 ' + got + '/' + others.length + '</small>' : '') + '</div>' +
-      '<div class="calc">' + calc + (s.courts > 1 && s.total && s.n ? '<br>내가 받을 돈 ' + won(Math.max(0, s.net(ME))) + ' · 나한테 보낸 사람만 받음으로 체크' : '') + '</div>' +
+      '<div class="calc"><span>' + calc + (s.courts > 1 && s.total && s.n ? '<br>내가 받을 돈 ' + won(Math.max(0, s.net(ME))) + ' · 나한테 보낸 사람만 받음으로 체크' : '') + '</span>' +
+        (others.length ? '<small>받음 ' + got + '/' + others.length + '</small>' : '') + '</div>' +
       (others.length ? others.map(n => {
         const d = s.due(n);
         return '<div class="prow"><span class="nm">' + esc(n) + '</span><span class="amt">' + (s.total ? (d < 0 ? "줄 돈 " + won(-d) : won(d)) : "") + '</span>' +
