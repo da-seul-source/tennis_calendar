@@ -176,10 +176,6 @@
   .fld > label:not(.switch-row), .lbl { font-size: 12px; font-weight: 500; color: var(--fg2); padding-left: 4px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row.court-row { grid-template-columns: 1fr 96px; }
-  .row.dt-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 6px; }
-  .dt-row input { padding-left: 10px; padding-right: 8px; }
-  .tspan { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .tspan > span { color: var(--fg3); font-size: 13px; }
   input[type="text"], input[type="date"], input[type="time"], textarea {
     font: inherit; font-size: 15px; color: var(--fg); width: 100%; min-width: 0; min-height: 42px;
     padding: 9px 12px; border: 0; border-radius: 12px; background: var(--soft);
@@ -229,7 +225,6 @@
   .kv span { color: var(--fg2); flex: 0 0 auto; }
   .kv b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
   .v-sec { display: grid; gap: 8px; }
-  .lnk-add { justify-self: start; border: 0; background: none; padding: 4px; font-size: 13px; font-weight: 500; color: var(--accent-text); }
   .cells { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
   .cells .cell { background: var(--soft); border-radius: 10px; padding: 7px 10px; font-size: 13px; }
   .cells .cell span { display: block; font-size: 11px; color: var(--fg2); }
@@ -375,9 +370,10 @@
         <div class="fld"><label for="f-place">테니스장</label><input id="f-place" type="text" placeholder="올림픽공원" maxlength="40" autocomplete="off"></div>
         <div class="fld"><label for="f-court">코트 번호</label><input id="f-court" type="text" placeholder="3번" maxlength="12" autocomplete="off"></div>
       </div>
-      <div class="row dt-row">
-        <div class="fld"><label for="f-date">날짜</label><input id="f-date" type="date"></div>
-        <div class="fld"><label for="f-start">시간</label><div class="tspan"><input id="f-start" type="time" value="20:00"><span aria-hidden="true">~</span><input id="f-end" type="time" value="22:00" aria-label="종료 시간"></div></div>
+      <div class="fld"><label for="f-date">날짜</label><input id="f-date" type="date"></div>
+      <div class="row">
+        <div class="fld"><label for="f-start">시작</label><input id="f-start" type="time" value="20:00"></div>
+        <div class="fld"><label for="f-end">종료</label><input id="f-end" type="time" value="22:00"></div>
       </div>
       <div class="fld">
         <span class="lbl">유형</span>
@@ -432,7 +428,6 @@
         </label>
       </div>
 
-      <button type="button" class="lnk-add" id="f-memo-add">+ 메모</button>
       <div class="fld" id="f-memo-box"><label for="f-memo">메모</label><textarea id="f-memo" placeholder="주차, 준비물 등" maxlength="400"></textarea></div>
       <p class="err" id="f-err" hidden></p>
     </div>
@@ -1158,7 +1153,6 @@ function openForm(dateKey, ev) {
   el("f-start").value = ev && ev.start ? ev.start : "20:00";
   el("f-end").value = ev && ev.end ? ev.end : "22:00";
   el("f-memo").value = ev ? ev.memo : "";
-  el("f-memo-box").hidden = !el("f-memo").value; el("f-memo-add").hidden = !!el("f-memo").value;
   el("f-fee").value = ev && ev.courtFee ? ev.courtFee : "";
   el("f-bprice").value = ev && ev.ballPrice ? ev.ballPrice : "";
   el("f-entry").value = ev && ev.entryFee ? ev.entryFee : "";
@@ -1184,7 +1178,6 @@ function openForm(dateKey, ev) {
   el("dlg").showModal();
 }
 
-el("f-memo-add").addEventListener("click", () => { el("f-memo-add").hidden = true; el("f-memo-box").hidden = false; el("f-memo").focus(); });
 el("f-types").addEventListener("click", e => {
   const b = e.target.closest("[data-type]");
   if (!b) return;
